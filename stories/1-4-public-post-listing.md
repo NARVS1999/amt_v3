@@ -10,10 +10,18 @@ Build the public landing page (`/`) that displays a paginated list of published 
 
 - [ ] Landing page renders paginated post cards (10 per page, newest first)
 - [ ] Each card shows title, date, and excerpt (150 chars), and is clickable
-- [ ] Pagination controls work (Previous, Next, page numbers)
+- [ ] Pagination controls work (Previous, Next, page numbers) with disabled state at boundaries
 - [ ] Loading/empty/error states are handled gracefully
 - [ ] ISR with 60s revalidation is configured
 - [ ] Design matches retro newspaper aesthetic (cards, typography, spacing)
+
+## References
+
+- **Epics**: UX-DR14 (post card interactions), UX-DR19 (pagination), FR-1 (landing page), NFR-1 (responsive)
+- **PRD**: FR-1 (display published posts list), FR-3 (responsive design), FR-14 (theme toggle)
+- **DESIGN.md**: Layout (12-column grid, 3-column post grid), Cards (1px rule-light border, hover:shadow-md, image hover:scale-105, title vermillion on hover), Spacing (editorial-gap 48px, gutter 24px), Pagination (ink bg + paper text for active, opacity 40 for disabled)
+- **EXPERIENCE.md**: Post card behavior (click anywhere navigates, image hover:scale-105 0.5s), Pagination component (Previous/Next with page numbers, disabled state), Responsive (3-col desktop, 2-col tablet, 1-col mobile), Empty state ("No dispatches yet")
+- **ARCHITECTURE.md**: AD-4 (GET /api/posts endpoint), AD-7 (RSC for public pages), AD-10 (ISR 60s revalidation)
 
 ## Blocked by
 
