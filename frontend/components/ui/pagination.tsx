@@ -33,22 +33,27 @@ PaginationItem.displayName = "PaginationItem"
 
 type PaginationLinkProps = {
   isActive?: boolean
+  disabled?: boolean
   href: string
 } & React.ComponentProps<"a">
 
 const PaginationLink = ({
   className,
   isActive,
+  disabled,
   children,
   ...props
 }: PaginationLinkProps) => (
   <a
     aria-current={isActive ? "page" : undefined}
+    aria-disabled={disabled || undefined}
     className={cn(
-      buttonVariants({ variant: isActive ? "primary" : "ghost", size: "icon" }),
-      "font-ui text-caption",
+      buttonVariants({ variant: isActive ? "primary" : "secondary", size: "icon" }),
+      "text-caption",
+      disabled && "pointer-events-none opacity-40",
       className
     )}
+    tabIndex={disabled ? -1 : undefined}
     {...props}
   >
     {children}
@@ -66,7 +71,7 @@ const PaginationPrevious = ({
     {...props}
   >
     <ChevronLeft className="h-4 w-4" />
-    <span>Prev</span>
+    <span className="hidden sm:inline">Previous</span>
   </PaginationLink>
 )
 PaginationPrevious.displayName = "PaginationPrevious"
@@ -80,7 +85,7 @@ const PaginationNext = ({
     className={cn("gap-1 pr-2.5", className)}
     {...props}
   >
-    <span>Next</span>
+    <span className="hidden sm:inline">Next</span>
     <ChevronRight className="h-4 w-4" />
   </PaginationLink>
 )

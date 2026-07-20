@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Stamp } from "@/components/ui/stamp"
 
 const Dialog = DialogPrimitive.Root
 
@@ -43,9 +43,6 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 text-ink-light hover:text-ink">
-        <X className="h-4 w-4" />
-      </DialogPrimitive.Close>
     </DialogPrimitive.Popup>
   </DialogPortal>
 ))
@@ -57,7 +54,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("font-heading text-display-sm mb-3", className)}
+    className={cn("text-display-sm mb-3", className)}
     {...props}
   />
 ))
@@ -75,6 +72,43 @@ const DialogDescription = React.forwardRef<
 ))
 DialogDescription.displayName = "DialogDescription"
 
+interface DeleteDialogContentProps {
+  postTitle: string
+  onConfirm: () => void
+  onCancel?: () => void
+}
+
+const DeleteDialogContent = React.forwardRef<
+  HTMLDivElement,
+  DeleteDialogContentProps & React.HTMLAttributes<HTMLDivElement>
+>(({ postTitle, onConfirm, onCancel, className, ...props }, ref) => (
+  <DialogContent ref={ref} className={className} {...props}>
+    <div className="mb-4">
+      <Stamp>WARNING</Stamp>
+    </div>
+    <DialogTitle>Delete Post</DialogTitle>
+    <p className="text-display-sm text-vermillion mb-4">{postTitle}</p>
+    <DialogDescription>
+      This action cannot be undone. The post and its featured image will be permanently removed.
+    </DialogDescription>
+    <div className="flex justify-end gap-3">
+      <DialogClose
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-label-caps transition-[colors,background,border-color] duration-200 rounded-sm bg-transparent text-ink border border-rule-light hover:bg-paper-dark hover:border-ink h-10 px-6 py-2"
+        onClick={onCancel}
+      >
+        Cancel
+      </DialogClose>
+      <button
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-label-caps transition-[colors,background,border-color] duration-200 rounded-sm bg-vermillion text-white border border-vermillion hover:bg-vermillion-dark hover:border-vermillion-dark h-10 px-6 py-2"
+        onClick={onConfirm}
+      >
+        Delete
+      </button>
+    </div>
+  </DialogContent>
+))
+DeleteDialogContent.displayName = "DeleteDialogContent"
+
 export {
   Dialog,
   DialogPortal,
@@ -84,4 +118,5 @@ export {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  DeleteDialogContent,
 }
