@@ -1,0 +1,35 @@
+# Monorepo root .gitignore
+# Each sub-project has its own .gitignore for project-specific patterns.
+
+# Dependencies
+backend/vendor/
+backend/node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/.next/
+frontend/out/
+frontend/build/
+backend/public/build/
+backend/public/hot/
+backend/public/storage/
+
+# Environment files
+backend/.env
+frontend/.env.local
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
