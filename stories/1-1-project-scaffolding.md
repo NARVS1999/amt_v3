@@ -280,7 +280,10 @@ frontend/
 - [Source: docs/architecture/arch-simplecms-2026-07-20/ARCHITECTURE.md#AD-8] Dark/light mode with next-themes
 - [Source: docs/architecture/arch-simplecms-2026-07-20/ARCHITECTURE.md#AD-11] Security checklist
 - [Source: docs/epics.md#L146-L163] Epic 1 — Public Content Discovery
-- [Source: docs/ux-designs/ux-simplecms-2026-07-20/DESIGN.md] Design system colors and typography (loaded into globals.css in later story — prepare CSS vars now)
+- [Source: docs/prds/prd-simple-cms-2026-07-20/prd.md#L273-L274] NFR-4: Theme support (dark/light mode)
+- [Source: docs/ux-designs/ux-simplecms-2026-07-20/DESIGN.md#L30-L50] Color tokens (paper, ink, vermillion, rule hex values for CSS vars)
+- [Source: docs/ux-designs/ux-simplecms-2026-07-20/DESIGN.md#L52-L68] Typography tokens (font families, sizes)
+- [Source: docs/ux-designs/ux-simplecms-2026-07-20/EXPERIENCE.md#L16-L18] Theme toggle behavior (localStorage, OS detection, instant switch)
 - [Source: docs/implementation-readiness-report-2026-07-20.md#L410-L416] Critical issue: project scaffolding story required
 
 ## Dev Agent Record
