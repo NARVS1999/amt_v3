@@ -28,6 +28,31 @@ function getApiUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/+$/, "")
 }
 
+export async function fetchPost(slug: string): Promise<Post> {
+  const apiUrl = getApiUrl()
+  const res = await fetch(`${apiUrl}/posts/${slug}`, {
+    next: { revalidate: 60 },
+  })
+
+  if (res.status === 404) {
+    throw new NotFoundError(`Post not found: ${slug}`)
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch post: ${res.statusText}`)
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = "NotFoundError"
+  }
+}
+
 export async function fetchPosts(page: number = 1): Promise<PostsResponse> {
   const apiUrl = getApiUrl()
   const res = await fetch(`${apiUrl}/posts?page=${page}`, {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { fetchPosts } from "@/lib/api"
+import { fetchPosts, fetchPost, NotFoundError } from "@/lib/api"
 
 const mockResponse = {
   data: [
@@ -38,6 +38,7 @@ const mockResponse = {
 describe("fetchPosts", () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
   })
 
   it("calls the API with the correct URL for page 1", async () => {
@@ -113,6 +114,100 @@ describe("fetchPosts", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://example.com/api/v2/posts?page=1",
+      expect.any(Object)
+    )
+  })
+})
+
+const mockSinglePost = {
+  data: {
+    id: 1,
+    title: "Test Post Detail",
+    slug: "test-post-detail",
+    body: "<p>First paragraph of the post with enough text to show the drop cap styling in action on the post detail page.</p><p>Second paragraph continues the content here.</p>",
+    featured_image: "posts/test-image.jpg",
+    status: "published",
+    created_at: "2026-07-20T00:00:00.000000Z",
+    updated_at: "2026-07-20T00:00:00.000000Z",
+  },
+}
+
+describe("fetchPost", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("calls the API with the correct slug URL", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSinglePost),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const result = await fetchPost("test-post-detail")
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/posts/test-post-detail"),
+      expect.objectContaining({ next: { revalidate: 60 } })
+    )
+    expect(result.title).toBe("Test Post Detail")
+    expect(result.slug).toBe("test-post-detail")
+  })
+
+  it("throws NotFoundError on 404 response", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      statusText: "Not Found",
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(fetchPost("non-existent-slug")).rejects.toThrow(NotFoundError)
+    await expect(fetchPost("non-existent-slug")).rejects.toThrow(
+      "Post not found: non-existent-slug"
+    )
+  })
+
+  it("throws generic error on non-404 failure", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      statusText: "Internal Server Error",
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(fetchPost("broken-slug")).rejects.toThrow(
+      "Failed to fetch post: Internal Server Error"
+    )
+  })
+
+  it("returns post data with featured_image", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSinglePost),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const result = await fetchPost("test-post-detail")
+
+    expect(result.featured_image).toBe("posts/test-image.jpg")
+    expect(result.body).toContain("<p>")
+  })
+
+  it("reads NEXT_PUBLIC_API_URL at call time for fetchPost", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://example.com/api/v2")
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSinglePost),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { fetchPost: lazyFetchPost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    await lazyFetchPost("test-slug")
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://example.com/api/v2/posts/test-slug",
       expect.any(Object)
     )
   })
