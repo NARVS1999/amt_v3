@@ -23,6 +23,15 @@
   --color-border: var(--rule-light);
   --color-input: var(--rule-light);
   --color-ring: var(--vermillion);
+  --color-ink: var(--ink);
+  --color-ink-light: var(--ink-light);
+  --color-paper: var(--paper);
+  --color-paper-dark: var(--paper-dark);
+  --color-vermillion: var(--vermillion);
+  --color-vermillion-dark: var(--vermillion-dark);
+  --color-rule: var(--rule);
+  --color-rule-light: var(--rule-light);
+  --color-seal: var(--seal);
   --radius: 0.125rem;
   --font-sans: var(--font-ui);
   --font-serif: var(--font-body);

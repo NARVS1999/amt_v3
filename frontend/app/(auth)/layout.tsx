@@ -18,7 +18,7 @@ export default function AuthLayout({
         <div className="mx-auto max-w-md px-4 py-3 text-center">
           <Link
             href="/"
-            className="font-heading text-2xl font-black tracking-tight text-ink no-underline hover:text-vermillion"
+            className="font-heading text-2xl font-black tracking-tight text-ink no-underline"
           >
             Simple<span className="text-vermillion">CMS</span>
           </Link>
