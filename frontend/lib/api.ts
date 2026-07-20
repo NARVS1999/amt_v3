@@ -28,6 +28,13 @@ function getApiUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/+$/, "")
 }
 
+export function getStorageUrl(path: string | null): string | null {
+  if (!path) return null
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"
+  const appUrl = baseUrl.replace(/\/api\/?$/, "")
+  return `${appUrl}/storage/${path}`
+}
+
 export async function fetchPost(slug: string): Promise<Post> {
   const apiUrl = getApiUrl()
   const res = await fetch(`${apiUrl}/posts/${slug}`, {
@@ -116,6 +123,79 @@ export async function fetchAdminPost(id: number): Promise<Post> {
 
   if (!res.ok) {
     throw new Error(`Failed to fetch admin post: ${res.statusText}`)
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
+export async function updatePost(id: number, formData: FormData): Promise<Post> {
+  const apiUrl = getApiUrl()
+
+  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+    credentials: "include",
+  })
+
+  formData.append("_method", "PUT")
+
+  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+    body: formData,
+  })
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Failed to update post." }))
+    throw error
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
+export async function deletePost(id: number): Promise<void> {
+  const apiUrl = getApiUrl()
+
+  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+    credentials: "include",
+  })
+
+  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+  })
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Failed to delete post." }))
+    throw error
+  }
+}
+
+export async function publishPost(id: number): Promise<Post> {
+  const apiUrl = getApiUrl()
+
+  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+    credentials: "include",
+  })
+
+  const res = await fetch(`${apiUrl}/admin/posts/${id}/publish`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Failed to toggle publish status." }))
+    throw error
   }
 
   const json = await res.json()

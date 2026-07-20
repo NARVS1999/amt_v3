@@ -1,7 +1,8 @@
 "use client"
 
 import { buttonVariants } from "@/components/ui/button"
-import { fetchAdminPosts, type Post } from "@/lib/api"
+import { Dialog, DeleteDialogContent } from "@/components/ui/dialog"
+import { deletePost, fetchAdminPosts, publishPost, type Post } from "@/lib/api"
 import { fetchUser } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
@@ -13,6 +14,7 @@ export default function AdminPostsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [deletingPost, setDeletingPost] = useState<Post | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -45,6 +47,38 @@ export default function AdminPostsPage() {
     load()
     return () => { cancelled = true }
   }, [])
+
+  async function handlePublishToggle(post: Post) {
+    const previous = posts
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === post.id
+          ? { ...p, status: p.status === "published" ? "draft" as const : "published" as const }
+          : p
+      )
+    )
+
+    try {
+      await publishPost(post.id)
+    } catch {
+      setPosts(previous)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deletingPost) return
+
+    const postId = deletingPost.id
+    setDeletingPost(null)
+
+    try {
+      await deletePost(postId)
+      setPosts((prev) => prev.filter((p) => p.id !== postId))
+      setTotal((prev) => prev - 1)
+    } catch {
+      setError("Failed to delete dispatch.")
+    }
+  }
 
   if (loading) {
     return <div className="font-serif text-body-md text-ink-light">Loading dispatches...</div>
@@ -81,57 +115,87 @@ export default function AdminPostsPage() {
   }
 
   return (
-    <div>
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <StatCard label="Total" value={total} />
-        <StatCard label="Published" value={publishedCount} />
-        <StatCard label="Drafts" value={draftCount} />
-      </div>
+    <Dialog open={deletingPost !== null} onOpenChange={(open) => { if (!open) setDeletingPost(null) }}>
+      <div>
+        <div className="grid grid-cols-3 gap-4 mb-8">
+          <StatCard label="Total" value={total} />
+          <StatCard label="Published" value={publishedCount} />
+          <StatCard label="Drafts" value={draftCount} />
+        </div>
 
-      <div className="hidden md:block">
-        <table className="w-full border-collapse font-serif text-body-md">
-          <thead>
-            <tr className="bg-paper-dark border-b-2 border-rule">
-              <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Title</th>
-              <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Status</th>
-              <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Date</th>
-              {isAdmin && <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {posts.map((post) => (
-              <tr key={post.id} className="border-b border-rule-light hover:bg-paper-dark transition-colors">
-                <td className="px-4 py-3 text-ink">{post.title}</td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={post.status} />
-                </td>
-                <td className="px-4 py-3 text-ink-light">
-                  {new Date(post.created_at).toLocaleDateString()}
-                </td>
-                {isAdmin && (
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <Link
-                        href={`/admin/posts/${post.id}/edit`}
-                        className={buttonVariants({ variant: "secondary", size: "sm" })}
-                      >
-                        Edit
-                      </Link>
-                    </div>
-                  </td>
-                )}
+        <div className="hidden md:block">
+          <table className="w-full border-collapse font-serif text-body-md">
+            <thead>
+              <tr className="bg-paper-dark border-b-2 border-rule">
+                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Title</th>
+                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Status</th>
+                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Date</th>
+                {isAdmin && <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Actions</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {posts.map((post) => (
+                <tr key={post.id} className="border-b border-rule-light hover:bg-paper-dark transition-colors">
+                  <td className="px-4 py-3 text-ink">{post.title}</td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={post.status} />
+                  </td>
+                  <td className="px-4 py-3 text-ink-light">
+                    {new Date(post.created_at).toLocaleDateString()}
+                  </td>
+                  {isAdmin && (
+                    <td className="px-4 py-3">
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handlePublishToggle(post)}
+                          className={buttonVariants({ variant: "secondary", size: "sm" })}
+                        >
+                          {post.status === "published" ? "Unpublish" : "Publish"}
+                        </button>
+                        <Link
+                          href={`/admin/posts/${post.id}/edit`}
+                          className={buttonVariants({ variant: "secondary", size: "sm" })}
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingPost(post)}
+                          className={buttonVariants({ variant: "secondary", size: "sm" })}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="md:hidden space-y-3">
+          {posts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              isAdmin={isAdmin}
+              onPublishToggle={handlePublishToggle}
+              onDelete={setDeletingPost}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="md:hidden space-y-3">
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} isAdmin={isAdmin} />
-        ))}
-      </div>
-    </div>
+      {deletingPost && (
+        <DeleteDialogContent
+          postTitle={deletingPost.title}
+          onConfirm={handleDelete}
+          onCancel={() => setDeletingPost(null)}
+        />
+      )}
+    </Dialog>
   )
 }
 
@@ -160,7 +224,17 @@ function StatusBadge({ status }: { status: "draft" | "published" }) {
   )
 }
 
-function PostCard({ post, isAdmin }: { post: Post; isAdmin: boolean }) {
+function PostCard({
+  post,
+  isAdmin,
+  onPublishToggle,
+  onDelete,
+}: {
+  post: Post
+  isAdmin: boolean
+  onPublishToggle: (post: Post) => void
+  onDelete: (post: Post) => void
+}) {
   return (
     <div className="border border-rule-light rounded-sm p-4 bg-paper space-y-2">
       <p className="font-serif text-body-md text-ink font-bold">{post.title}</p>
@@ -171,12 +245,28 @@ function PostCard({ post, isAdmin }: { post: Post; isAdmin: boolean }) {
         </span>
       </div>
       {isAdmin && (
-        <Link
-          href={`/admin/posts/${post.id}/edit`}
-          className={buttonVariants({ variant: "secondary", size: "sm" })}
-        >
-          Edit
-        </Link>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onPublishToggle(post)}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            {post.status === "published" ? "Unpublish" : "Publish"}
+          </button>
+          <Link
+            href={`/admin/posts/${post.id}/edit`}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            Edit
+          </Link>
+          <button
+            type="button"
+            onClick={() => onDelete(post)}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            Delete
+          </button>
+        </div>
       )}
     </div>
   )

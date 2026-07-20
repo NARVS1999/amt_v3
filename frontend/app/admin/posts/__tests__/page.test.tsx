@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import AdminPostsPage from "@/app/admin/posts/page"
 
 const mockPush = vi.fn()
@@ -44,7 +45,7 @@ describe("AdminPostsPage", () => {
     })
   })
 
-  it("renders post table for admin user", async () => {
+  it("renders post table for admin user with action buttons", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ data: mockAdminUser }) })
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPosts) })
@@ -59,9 +60,12 @@ describe("AdminPostsPage", () => {
     expect(screen.getAllByText("First Post").length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText("Draft Post").length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText("Edit").length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText("Publish").length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText("Unpublish").length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText("Delete").length).toBeGreaterThanOrEqual(1)
   })
 
-  it("renders read-only for viewer (no Edit button)", async () => {
+  it("renders read-only for viewer (no action buttons)", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ data: mockViewerUser }) })
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPosts) })
@@ -74,6 +78,8 @@ describe("AdminPostsPage", () => {
     })
 
     expect(screen.queryByText("Edit")).not.toBeInTheDocument()
+    expect(screen.queryByText("Publish")).not.toBeInTheDocument()
+    expect(screen.queryByText("Delete")).not.toBeInTheDocument()
   })
 
   it("shows stats cards with counts", async () => {
@@ -106,5 +112,52 @@ describe("AdminPostsPage", () => {
     })
 
     expect(screen.getByText("New Post")).toBeInTheDocument()
+  })
+
+  it("opens delete modal when Delete button is clicked", async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ data: mockAdminUser }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPosts) })
+    vi.stubGlobal("fetch", fetchMock)
+
+    render(<AdminPostsPage />)
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Delete").length).toBeGreaterThanOrEqual(1)
+    })
+
+    await user.click(screen.getAllByText("Delete")[0])
+
+    await waitFor(() => {
+      expect(screen.getByText("WARNING")).toBeInTheDocument()
+    })
+    expect(screen.getByText("Delete Post")).toBeInTheDocument()
+    expect(screen.getAllByText("First Post").length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText("Cancel")).toBeInTheDocument()
+    expect(screen.getAllByText("Delete").length).toBeGreaterThanOrEqual(1)
+  })
+
+  it("publishes draft post via optimistic update", async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ data: mockAdminUser }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPosts) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ data: { id: 2, status: "published" } }) })
+    vi.stubGlobal("fetch", fetchMock)
+
+    render(<AdminPostsPage />)
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Publish").length).toBeGreaterThanOrEqual(1)
+    })
+
+    const publishButtons = screen.getAllByText("Publish")
+    await user.click(publishButtons[0])
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Unpublish").length).toBeGreaterThanOrEqual(2)
+    })
   })
 })

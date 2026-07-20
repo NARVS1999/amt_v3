@@ -212,3 +212,144 @@ describe("fetchPost", () => {
     )
   })
 })
+
+const mockPost = {
+  data: {
+    id: 1,
+    title: "Admin Post",
+    slug: "admin-post",
+    body: "<p>Body</p>",
+    featured_image: null,
+    status: "draft",
+    created_at: "2026-07-20T00:00:00.000000Z",
+    updated_at: "2026-07-20T00:00:00.000000Z",
+  },
+}
+
+describe("fetchAdminPost", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("fetches a single post by id", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockPost),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { fetchAdminPost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    const result = await fetchAdminPost(1)
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/admin/posts/1"),
+      expect.objectContaining({ credentials: "include" })
+    )
+    expect(result.title).toBe("Admin Post")
+  })
+
+  it("throws NotFoundError on 404", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      statusText: "Not Found",
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { fetchAdminPost, NotFoundError } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    await expect(fetchAdminPost(999)).rejects.toThrow(NotFoundError)
+  })
+})
+
+describe("updatePost", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("sends PUT request with FormData via _method override", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPost) })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { updatePost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    const formData = new FormData()
+    formData.append("title", "Updated")
+    formData.append("body", "<p>Updated</p>")
+
+    const result = await updatePost(1, formData)
+
+    const secondCallUrl = fetchMock.mock.calls[1][0]
+    expect(secondCallUrl).toContain("/api/admin/posts/1")
+
+    const secondCallOptions = fetchMock.mock.calls[1][1]
+    expect(secondCallOptions.method).toBe("POST")
+    expect(secondCallOptions.body.get("_method")).toBe("PUT")
+
+    expect(result.title).toBe("Admin Post")
+  })
+
+  it("throws error on failed response", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
+      .mockResolvedValueOnce({
+        ok: false,
+        json: () => Promise.resolve({ message: "Validation failed.", errors: { title: ["Required"] } }),
+      })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { updatePost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    const formData = new FormData()
+    formData.append("title", "")
+    formData.append("body", "<p></p>")
+
+    await expect(updatePost(1, formData)).rejects.toEqual(
+      expect.objectContaining({ errors: { title: ["Required"] } })
+    )
+  })
+})
+
+describe("deletePost", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("sends DELETE request", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ message: "Post deleted." }) })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { deletePost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    await deletePost(1)
+
+    const secondCallUrl = fetchMock.mock.calls[1][0]
+    expect(secondCallUrl).toContain("/api/admin/posts/1")
+    expect(fetchMock.mock.calls[1][1].method).toBe("DELETE")
+  })
+})
+
+describe("publishPost", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("sends PATCH request to publish endpoint", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPost) })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { publishPost } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    const result = await publishPost(1)
+
+    const secondCallUrl = fetchMock.mock.calls[1][0]
+    expect(secondCallUrl).toContain("/api/admin/posts/1/publish")
+    expect(fetchMock.mock.calls[1][1].method).toBe("PATCH")
+    expect(result.status).toBe("draft")
+  })
+})

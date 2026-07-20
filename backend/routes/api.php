@@ -26,4 +26,7 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::post('/posts', [AdminPostController::class, 'store']);
+    Route::put('/posts/{id}', [AdminPostController::class, 'update'])->whereNumber('id');
+    Route::delete('/posts/{id}', [AdminPostController::class, 'destroy'])->whereNumber('id');
+    Route::patch('/posts/{id}/publish', [AdminPostController::class, 'publish'])->whereNumber('id');
 });

@@ -41,7 +41,7 @@
 # - Retrospective appends its action items to action_items; sprint-status surfaces open ones
 
 generated: 2026-07-20
-last_updated: 2026-07-20T22:54
+last_updated: 2026-07-21T02:26
 project: SimpleCMS
 project_key: NOKEY
 tracking_system: file-system
@@ -63,6 +63,6 @@ development_status:
   2-2-admin-foundation: done
   2-3-admin-post-dashboard: done
   2-4-post-creation: done
-  2-5-post-editing-publishing-deletion: backlog
+  2-5-post-editing-publishing-deletion: done
   2-6-user-management: backlog
   epic-2-retrospective: optional
