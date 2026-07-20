@@ -79,6 +79,31 @@ export async function fetchAdminPosts(page: number = 1): Promise<PostsResponse> 
   return res.json()
 }
 
+export async function createPost(formData: FormData): Promise<Post> {
+  const apiUrl = getApiUrl()
+
+  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+    credentials: "include",
+  })
+
+  const res = await fetch(`${apiUrl}/admin/posts`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+    body: formData,
+  })
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Failed to create post." }))
+    throw error
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
 export async function fetchAdminPost(id: number): Promise<Post> {
   const apiUrl = getApiUrl()
   const res = await fetch(`${apiUrl}/admin/posts/${id}`, {

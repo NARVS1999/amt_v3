@@ -25,5 +25,5 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-    Route::post('/posts', fn () => response()->json(['message' => 'Created.'], 201));
+    Route::post('/posts', [AdminPostController::class, 'store']);
 });
