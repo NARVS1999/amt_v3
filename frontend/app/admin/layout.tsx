@@ -33,6 +33,7 @@ export default function AdminLayout({
         <AdminSidebar />
         <main className="flex-1 p-6 lg:p-8">{children}</main>
       </div>
+      <div className="h-1 bg-vermillion" />
     </div>
   )
 }

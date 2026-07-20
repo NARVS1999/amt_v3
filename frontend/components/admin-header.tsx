@@ -10,7 +10,7 @@ export function AdminHeader() {
 
   return (
     <>
-      <div className="h-px bg-vermillion" />
+      <div className="h-1 bg-vermillion" />
       <header className="border-b-2 border-rule bg-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
           <div>

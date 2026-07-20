@@ -1,7 +1,5 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
 
 const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
   <nav
@@ -48,8 +46,10 @@ const PaginationLink = ({
     aria-current={isActive ? "page" : undefined}
     aria-disabled={disabled || undefined}
     className={cn(
-      buttonVariants({ variant: isActive ? "primary" : "secondary", size: "icon" }),
-      "text-caption",
+      "inline-flex items-center justify-center h-9 px-3 text-label-caps border rounded-sm transition-colors",
+      isActive
+        ? "border-2 border-ink bg-ink text-paper font-bold"
+        : "border-rule-light text-ink-light hover:bg-paper-dark hover:border-ink",
       disabled && "pointer-events-none opacity-40",
       className
     )}
@@ -67,11 +67,10 @@ const PaginationPrevious = ({
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
     aria-label="Go to previous page"
-    className={cn("gap-1 pl-2.5", className)}
+    className={cn("tracking-wider", className)}
     {...props}
   >
-    <ChevronLeft className="h-4 w-4" />
-    <span className="hidden sm:inline">Previous</span>
+    &larr; PREV
   </PaginationLink>
 )
 PaginationPrevious.displayName = "PaginationPrevious"
@@ -82,11 +81,10 @@ const PaginationNext = ({
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
     aria-label="Go to next page"
-    className={cn("gap-1 pr-2.5", className)}
+    className={cn("tracking-wider", className)}
     {...props}
   >
-    <span className="hidden sm:inline">Next</span>
-    <ChevronRight className="h-4 w-4" />
+    NEXT &rarr;
   </PaginationLink>
 )
 PaginationNext.displayName = "PaginationNext"
@@ -97,11 +95,10 @@ const PaginationEllipsis = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
     aria-hidden
-    className={cn("flex h-9 w-9 items-center justify-center", className)}
+    className={cn("flex h-9 w-9 items-center justify-center text-label-caps text-ink-light", className)}
     {...props}
   >
-    <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
+    &hellip;
   </span>
 )
 PaginationEllipsis.displayName = "PaginationEllipsis"

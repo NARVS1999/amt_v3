@@ -8,21 +8,33 @@ export default function AuthLayout({
 }) {
   return (
     <>
-      <div className="h-px bg-vermillion" />
+      <div className="h-1 bg-vermillion" />
       <header className="border-b-2 border-rule bg-paper">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
+        <div className="border-b border-rule-light">
+          <div className="mx-auto flex max-w-md items-center justify-end px-4 py-1.5">
+            <ThemeToggle />
+          </div>
+        </div>
+        <div className="mx-auto max-w-md px-4 py-3 text-center">
           <Link
             href="/"
-            className="font-heading text-display-md font-black tracking-tight text-ink no-underline hover:text-vermillion"
+            className="font-heading text-2xl font-black tracking-tight text-ink no-underline hover:text-vermillion"
           >
-            SimpleCMS
+            Simple<span className="text-vermillion">CMS</span>
           </Link>
-          <ThemeToggle />
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         {children}
       </main>
+      <footer className="border-t border-rule-light">
+        <div className="mx-auto max-w-md px-4 py-3 text-center">
+          <p className="text-caption text-ink-light">
+            &copy; {new Date().getFullYear()} SIMPLECMS &middot; ALL RIGHTS RESERVED
+          </p>
+        </div>
+      </footer>
+      <div className="h-1 bg-vermillion" />
     </>
   )
 }

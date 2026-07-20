@@ -81,14 +81,14 @@ describe("EditPostPage", () => {
     render(<EditPostPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Edit Dispatch")).toBeInTheDocument()
+      expect(screen.getByText("Edit Post")).toBeInTheDocument()
     })
 
-    const titleInput = screen.getByLabelText("Headline") as HTMLInputElement
+    const titleInput = screen.getByLabelText("Post Title *") as HTMLInputElement
     expect(titleInput.value).toBe("Existing Post")
   })
 
-  it("renders Save Changes and Cancel buttons", async () => {
+  it("renders action buttons including Update Draft and Delete Post", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPost) })
     vi.stubGlobal("fetch", fetchMock)
@@ -96,11 +96,12 @@ describe("EditPostPage", () => {
     render(<EditPostPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Edit Dispatch")).toBeInTheDocument()
+      expect(screen.getByText("Edit Post")).toBeInTheDocument()
     })
 
-    expect(screen.getByText("Save Changes")).toBeInTheDocument()
-    expect(screen.getByText("Cancel")).toBeInTheDocument()
+    expect(screen.getByText("Update Draft")).toBeInTheDocument()
+    expect(screen.getByText("Update & Keep Published")).toBeInTheDocument()
+    expect(screen.getByText("Delete Post")).toBeInTheDocument()
   })
 
   it("calls updatePost on Save Changes click and redirects", async () => {
@@ -114,12 +115,12 @@ describe("EditPostPage", () => {
     render(<EditPostPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Edit Dispatch")).toBeInTheDocument()
+      expect(screen.getByText("Edit Post")).toBeInTheDocument()
     })
 
-    await user.clear(screen.getByLabelText("Headline"))
-    await user.type(screen.getByLabelText("Headline"), "Updated Post")
-    await user.click(screen.getByText("Save Changes"))
+    await user.clear(screen.getByLabelText("Post Title *"))
+    await user.type(screen.getByLabelText("Post Title *"), "Updated Post")
+    await user.click(screen.getByText("Update Draft"))
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith("/admin/posts")
@@ -143,11 +144,11 @@ describe("EditPostPage", () => {
     render(<EditPostPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Edit Dispatch")).toBeInTheDocument()
+      expect(screen.getByText("Edit Post")).toBeInTheDocument()
     })
 
-    await user.clear(screen.getByLabelText("Headline"))
-    await user.click(screen.getByText("Save Changes"))
+    await user.clear(screen.getByLabelText("Post Title *"))
+    await user.click(screen.getByText("Update Draft"))
 
     await waitFor(() => {
       expect(screen.getByText("The title field is required.")).toBeInTheDocument()
@@ -162,9 +163,9 @@ describe("EditPostPage", () => {
     render(<EditPostPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Current image")).toBeInTheDocument()
+      expect(screen.getByText("existing.jpg")).toBeInTheDocument()
     })
 
-    expect(screen.getByText("Replace image")).toBeInTheDocument()
+    expect(screen.getByText("Remove")).toBeInTheDocument()
   })
 })

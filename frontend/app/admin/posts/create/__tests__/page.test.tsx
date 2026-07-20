@@ -44,10 +44,11 @@ describe("CreatePostPage", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})))
     render(<CreatePostPage />)
 
-    expect(screen.getByText("New Dispatch")).toBeInTheDocument()
-    expect(screen.getByLabelText("Headline")).toBeInTheDocument()
-    expect(screen.getByText("Body")).toBeInTheDocument()
-    expect(screen.getByText("Featured Image")).toBeInTheDocument()
+    expect(screen.getByText("Create New Post")).toBeInTheDocument()
+    expect(screen.getByLabelText("Post Title *")).toBeInTheDocument()
+    expect(screen.getByTestId("editor-content")).toBeInTheDocument()
+    const featuredImageLabels = screen.getAllByText(/Featured Image/)
+    expect(featuredImageLabels.length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText("Save as Draft")).toBeInTheDocument()
     expect(screen.getByText("Save & Publish")).toBeInTheDocument()
   })
@@ -61,7 +62,7 @@ describe("CreatePostPage", () => {
 
     render(<CreatePostPage />)
 
-    await user.type(screen.getByLabelText("Headline"), "Test Title")
+    await user.type(screen.getByLabelText("Post Title *"), "Test Title")
     await user.click(screen.getByText("Save as Draft"))
 
     await waitFor(() => {

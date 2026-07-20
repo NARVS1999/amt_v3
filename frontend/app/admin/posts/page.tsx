@@ -5,6 +5,14 @@ import { Dialog, DeleteDialogContent } from "@/components/ui/dialog"
 import { deletePost, fetchAdminPosts, publishPost, type Post } from "@/lib/api"
 import { fetchUser } from "@/lib/auth"
 import { cn } from "@/lib/utils"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+} from "@/components/ui/pagination"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
@@ -15,6 +23,8 @@ export default function AdminPostsPage() {
   const [error, setError] = useState<string | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [deletingPost, setDeletingPost] = useState<Post | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [lastPage, setLastPage] = useState(1)
 
   useEffect(() => {
     let cancelled = false
@@ -32,10 +42,11 @@ export default function AdminPostsPage() {
       }
 
       try {
-        const res = await fetchAdminPosts(1)
+        const res = await fetchAdminPosts(currentPage)
         if (!cancelled) {
           setPosts(res.data)
           setTotal(res.meta.total)
+          setLastPage(res.meta.last_page)
         }
       } catch {
         if (!cancelled) setError("Failed to load posts.")
@@ -46,7 +57,7 @@ export default function AdminPostsPage() {
 
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [currentPage])
 
   async function handlePublishToggle(post: Post) {
     const previous = posts
@@ -80,112 +91,139 @@ export default function AdminPostsPage() {
     }
   }
 
+  function buildPageUrl(page: number): string {
+    return `#page-${page}`
+  }
+
   if (loading) {
-    return <div className="font-serif text-body-md text-ink-light">Loading dispatches...</div>
+    return <div className="text-body-md text-ink-light">Loading dispatches...</div>
   }
 
   if (error) {
-    return <div className="font-serif text-body-md text-vermillion">{error}</div>
+    return <div className="text-body-md text-vermillion">{error}</div>
   }
 
   const publishedCount = posts.filter((p) => p.status === "published").length
   const draftCount = posts.filter((p) => p.status === "draft").length
 
-  if (posts.length === 0) {
-    return (
-      <div>
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <StatCard label="Total" value={0} />
-          <StatCard label="Published" value={0} />
-          <StatCard label="Drafts" value={0} />
-        </div>
-        <p className="font-serif text-body-md text-ink-light mb-4">
-          No dispatches yet. Create your first post to begin publishing.
-        </p>
-        {isAdmin && (
-          <Link
-            href="/admin/posts/create"
-            className={cn(buttonVariants({ variant: "vermillion" }), "inline-flex")}
-          >
-            New Post
-          </Link>
-        )}
-      </div>
-    )
-  }
-
   return (
     <Dialog open={deletingPost !== null} onOpenChange={(open) => { if (!open) setDeletingPost(null) }}>
       <div>
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 className="font-heading text-2xl font-black text-ink">All Posts</h1>
+            <p className="text-caption text-ink-light mt-1">
+              Manage your dispatches and publications.
+            </p>
+          </div>
+          {isAdmin && (
+            <Link
+              href="/admin/posts/create"
+              className={cn(buttonVariants({ variant: "vermillion" }), "inline-flex items-center gap-2")}
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+              New Post
+            </Link>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 mb-6">
           <StatCard label="Total" value={total} />
           <StatCard label="Published" value={publishedCount} />
           <StatCard label="Drafts" value={draftCount} />
         </div>
 
-        <div className="hidden md:block">
-          <table className="w-full border-collapse font-serif text-body-md">
-            <thead>
-              <tr className="bg-paper-dark border-b-2 border-rule">
-                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Title</th>
-                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Status</th>
-                <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Date</th>
-                {isAdmin && <th className="font-ui text-label-caps text-ink-light text-left px-4 py-3">Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {posts.map((post) => (
-                <tr key={post.id} className="border-b border-rule-light hover:bg-paper-dark transition-colors">
-                  <td className="px-4 py-3 text-ink">{post.title}</td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={post.status} />
-                  </td>
-                  <td className="px-4 py-3 text-ink-light">
-                    {new Date(post.created_at).toLocaleDateString()}
-                  </td>
-                  {isAdmin && (
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handlePublishToggle(post)}
-                          className={buttonVariants({ variant: "secondary", size: "sm" })}
-                        >
-                          {post.status === "published" ? "Unpublish" : "Publish"}
-                        </button>
-                        <Link
-                          href={`/admin/posts/${post.id}/edit`}
-                          className={buttonVariants({ variant: "secondary", size: "sm" })}
-                        >
-                          Edit
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingPost(post)}
-                          className={buttonVariants({ variant: "secondary", size: "sm" })}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {posts.length === 0 ? (
+          <p className="text-body-md text-ink-light mb-4">
+            No dispatches yet. Create your first post to begin publishing.
+          </p>
+        ) : (
+          <div className="border border-rule-light bg-paper overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-paper-dark border-b-2 border-rule">
+                    <th className="text-label-caps text-ink-light text-left px-4 py-3">Title</th>
+                    <th className="text-label-caps text-ink-light text-left px-4 py-3">Status</th>
+                    <th className="text-label-caps text-ink-light text-left px-4 py-3">Date</th>
+                    {isAdmin && <th className="text-label-caps text-ink-light text-left px-4 py-3">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {posts.map((post) => (
+                    <tr key={post.id} className="border-b border-rule-light hover:bg-paper-dark transition-colors">
+                      <td className="px-4 py-3 text-body-md text-ink font-semibold">{post.title}</td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={post.status} />
+                      </td>
+                      <td className="px-4 py-3 text-caption text-ink-light">
+                        {new Date(post.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      </td>
+                      {isAdmin && (
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={`/admin/posts/${post.id}/edit`}
+                              className="text-label-caps text-vermillion hover:underline no-underline"
+                            >
+                              Edit
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handlePublishToggle(post)}
+                              className="text-label-caps text-ink-light hover:text-vermillion"
+                            >
+                              {post.status === "published" ? "Unpublish" : "Publish"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeletingPost(post)}
+                              className="text-label-caps text-ink-light hover:text-vermillion"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-        <div className="md:hidden space-y-3">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              isAdmin={isAdmin}
-              onPublishToggle={handlePublishToggle}
-              onDelete={setDeletingPost}
-            />
-          ))}
-        </div>
+        {lastPage > 1 && (
+          <nav className="py-4 flex items-center justify-center gap-2" aria-label="Pagination">
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href={buildPageUrl(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                  />
+                </PaginationItem>
+                {Array.from({ length: lastPage }, (_, i) => i + 1).map((pg) => (
+                  <PaginationItem key={pg}>
+                    <PaginationLink
+                      href={buildPageUrl(pg)}
+                      isActive={pg === currentPage}
+                      onClick={(e) => { e.preventDefault(); setCurrentPage(pg) }}
+                    >
+                      {pg}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext
+                    href={buildPageUrl(currentPage + 1)}
+                    disabled={currentPage >= lastPage}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </nav>
+        )}
       </div>
 
       {deletingPost && (
@@ -202,7 +240,7 @@ export default function AdminPostsPage() {
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="border border-rule-light rounded-sm p-4 bg-paper">
-      <p className="font-ui text-label-caps text-ink-light mb-1">{label}</p>
+      <p className="text-label-caps text-ink-light mb-1">{label}</p>
       <p className="font-heading text-display-sm font-bold text-ink">{value}</p>
     </div>
   )
@@ -211,63 +249,15 @@ function StatCard({ label, value }: { label: string; value: number }) {
 function StatusBadge({ status }: { status: "draft" | "published" }) {
   if (status === "published") {
     return (
-      <span className="inline-block font-ui text-label-caps text-white bg-vermillion px-2 py-0.5 rounded-sm">
+      <span className="inline-block text-label-caps text-white bg-vermillion px-2 py-0.5 rounded-sm">
         Published
       </span>
     )
   }
 
   return (
-    <span className="inline-block font-ui text-label-caps text-ink-light bg-paper-dark border border-rule-light px-2 py-0.5 rounded-sm">
+    <span className="inline-block text-label-caps text-ink-light bg-paper-dark border border-rule-light px-2 py-0.5 rounded-sm">
       Draft
     </span>
-  )
-}
-
-function PostCard({
-  post,
-  isAdmin,
-  onPublishToggle,
-  onDelete,
-}: {
-  post: Post
-  isAdmin: boolean
-  onPublishToggle: (post: Post) => void
-  onDelete: (post: Post) => void
-}) {
-  return (
-    <div className="border border-rule-light rounded-sm p-4 bg-paper space-y-2">
-      <p className="font-serif text-body-md text-ink font-bold">{post.title}</p>
-      <div className="flex items-center gap-2">
-        <StatusBadge status={post.status} />
-        <span className="font-ui text-caption text-ink-light">
-          {new Date(post.created_at).toLocaleDateString()}
-        </span>
-      </div>
-      {isAdmin && (
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onPublishToggle(post)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            {post.status === "published" ? "Unpublish" : "Publish"}
-          </button>
-          <Link
-            href={`/admin/posts/${post.id}/edit`}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            Edit
-          </Link>
-          <button
-            type="button"
-            onClick={() => onDelete(post)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            Delete
-          </button>
-        </div>
-      )}
-    </div>
   )
 }

@@ -1,4 +1,5 @@
 import { HankoSeal } from "@/components/ui/stamp"
+import Link from "next/link"
 
 const seigaihaId = "seigaiha-pattern"
 
@@ -32,17 +33,53 @@ export function Footer() {
         <rect width="100%" height="100%" fill={`url(#${seigaihaId})`} />
       </svg>
       <div className="relative border-t-2 border-rule bg-paper-dark">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-10 sm:px-8">
-          <HankoSeal />
-          <p className="font-heading text-display-sm font-black tracking-tight text-ink">
-            SimpleCMS
-          </p>
-          <p className="font-ui text-caption text-ink-light">
-            &copy; {new Date().getFullYear()} The Press Room. All rights reserved.
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-3 sm:px-8">
+          <div className="text-center sm:text-left">
+            <h3 className="font-heading text-xl font-black mb-2">
+              Simple<span className="text-vermillion">CMS</span>
+            </h3>
+            <p className="text-caption text-ink-light leading-relaxed">
+              A lightweight dispatch system for publishing content. Built with precision and care.
+            </p>
+          </div>
+          <div className="text-center sm:text-left">
+            <h4 className="text-label-caps text-ink-light mb-3">
+              Sections
+            </h4>
+            <ul className="space-y-1.5 text-sm font-serif">
+              <li>
+                <Link href="/" className="text-ink-light hover:text-vermillion transition-colors">
+                  Latest Dispatches
+                </Link>
+              </li>
+              <li>
+                <Link href="#" className="text-ink-light hover:text-vermillion transition-colors">
+                  About the Press
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="text-ink-light hover:text-vermillion transition-colors">
+                  Login to Editor
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div className="flex flex-col items-center sm:items-end justify-center">
+            <HankoSeal />
+            <p className="text-caption text-ink-light mt-3">
+              &copy; {new Date().getFullYear()} All Rights Reserved
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-rule-light bg-paper-dark">
+        <div className="mx-auto max-w-6xl px-4 py-2 text-center">
+          <p className="text-caption text-ink-light tracking-wider">
+            BUILT WITH LARAVEL &middot; NEXT.JS &middot; MYSQL &middot; TAILWIND CSS
           </p>
         </div>
       </div>
-      <div className="relative h-px bg-vermillion" />
+      <div className="relative h-1 bg-vermillion" />
     </footer>
   )
 }

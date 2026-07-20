@@ -2,9 +2,10 @@
 
 import { ImageUpload } from "@/components/image-upload"
 import { RichTextEditor } from "@/components/rich-text-editor"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { fetchAdminPost, getStorageUrl, updatePost } from "@/lib/api"
+import { Dialog, DeleteDialogContent } from "@/components/ui/dialog"
+import { fetchAdminPost, getStorageUrl, updatePost, publishPost, deletePost } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -22,6 +23,9 @@ export default function EditPostPage() {
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+  const [status, setStatus] = useState<"draft" | "published">("draft")
+  const [updatedAt, setUpdatedAt] = useState("")
+  const [showDelete, setShowDelete] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -31,6 +35,8 @@ export default function EditPostPage() {
         setTitle(post.title)
         setBody(post.body)
         setExistingImage(post.featured_image)
+        setStatus(post.status)
+        setUpdatedAt(post.updated_at)
       } catch {
         setNotFound(true)
       } finally {
@@ -65,15 +71,50 @@ export default function EditPostPage() {
     }
   }
 
+  async function handlePublishToggle(publishStatus: "draft" | "published") {
+    setSaving(true)
+    setErrors({})
+
+    try {
+      const numericId = parseInt(id, 10)
+      await publishPost(numericId)
+      setStatus(publishStatus)
+      router.push("/admin/posts")
+    } catch (err: unknown) {
+      if (err && typeof err === "object" && "errors" in err) {
+        setErrors((err as { errors: Record<string, string[]> }).errors)
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    try {
+      const numericId = parseInt(id, 10)
+      await deletePost(numericId)
+      router.push("/admin/posts")
+    } catch {
+      setErrors({ email: ["Failed to delete post."] })
+    }
+  }
+
+  function formatLastUpdated(dateString: string): string {
+    const d = new Date(dateString)
+    return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) +
+      " at " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })
+  }
+
   if (loading) {
-    return <div className="font-serif text-body-md text-ink-light">Loading dispatch...</div>
+    return <div className="text-body-md text-ink-light">Loading dispatch...</div>
   }
 
   if (notFound) {
     return (
       <div>
-        <p className="font-serif text-body-md text-vermillion mb-4">Dispatch not found.</p>
-        <Link href="/admin/posts" className="font-ui text-label-caps text-vermillion hover:text-vermillion-dark">
+        <p className="text-body-md text-vermillion mb-4">Dispatch not found.</p>
+        <Link href="/admin/posts" className="text-label-caps text-vermillion hover:text-vermillion-dark no-underline">
           &larr; Back to Dispatches
         </Link>
       </div>
@@ -81,98 +122,145 @@ export default function EditPostPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h1 className="font-heading text-display-sm font-bold text-ink mb-8">
-        Edit Dispatch
-      </h1>
-
-      <div className="space-y-6">
-        <div>
-          <label
-            htmlFor="title"
-            className="font-ui text-label-caps text-ink-light mb-1 block"
-          >
-            Headline
-          </label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={cn(errors.title && "border-vermillion")}
-            placeholder="Enter the headline..."
-          />
-          {errors.title && (
-            <p className="font-ui text-label-caps text-vermillion mt-1">
-              {errors.title[0]}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="font-ui text-label-caps text-ink-light mb-1 block">
-            Body
-          </label>
-          <RichTextEditor
-            content={body}
-            onChange={setBody}
-            error={errors.body?.[0]}
-          />
-          {errors.body && (
-            <p className="font-ui text-label-caps text-vermillion mt-1">
-              {errors.body[0]}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="font-ui text-label-caps text-ink-light mb-1 block">
-            Featured Image
-          </label>
-          {existingImage && !imageFile && (
-            <div className="mb-3">
-              <Image
-                src={getStorageUrl(existingImage) ?? ""}
-                alt="Current featured image"
-                width={200}
-                height={128}
-                className="h-32 w-auto object-cover rounded-sm border border-rule-light mb-2"
-              />
-              <p className="font-serif text-caption text-ink-light mb-1">
-                Current image
-              </p>
-              <button
-                type="button"
-                onClick={() => setExistingImage(null)}
-                className="font-ui text-label-caps text-vermillion hover:text-vermillion-dark"
-              >
-                Replace image
-              </button>
-            </div>
-          )}
-          {(imageFile || !existingImage) && (
-            <ImageUpload
-              onFileChange={setImageFile}
-              error={errors.featured_image?.[0]}
-            />
-          )}
-        </div>
-
-        <div className="flex gap-3 pt-4">
-          <Button
-            variant="primary"
-            onClick={handleSubmit}
-            disabled={saving}
-          >
-            {saving ? "Saving..." : "Save Changes"}
-          </Button>
+    <Dialog open={showDelete} onOpenChange={(open) => { if (!open) setShowDelete(false) }}>
+      <div className="max-w-3xl mx-auto">
+        <div className="flex items-center gap-4 mb-6">
           <Link
             href="/admin/posts"
-            className={buttonVariants({ variant: "secondary" })}
+            className="text-ink-light hover:text-vermillion transition-colors no-underline"
           >
-            Cancel
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
           </Link>
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <h1 className="font-heading text-2xl font-black text-ink">Edit Post</h1>
+              <span className={`inline-block text-label-caps px-2 py-0.5 rounded-sm ${status === "published" ? "bg-vermillion text-white" : "text-ink-light bg-paper-dark border border-rule-light"}`}>
+                {status === "published" ? "Published" : "Draft"}
+              </span>
+            </div>
+            <p className="text-caption text-ink-light mt-1">
+              Last updated: {formatLastUpdated(updatedAt)}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="border border-rule-light bg-paper p-4 sm:p-6">
+            <label
+              htmlFor="title"
+              className="text-label-caps text-ink-light mb-2 block"
+            >
+              Post Title <span className="text-vermillion">*</span>
+            </label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={cn("font-heading font-bold text-lg", errors.title && "border-vermillion")}
+              placeholder="Enter your post title..."
+            />
+            <p className="text-caption text-ink-light mt-1.5">Maximum 255 characters</p>
+            {errors.title && (
+              <p className="text-caption text-vermillion mt-1">
+                {errors.title[0]}
+              </p>
+            )}
+          </div>
+
+          <div className="border border-rule-light bg-paper p-4 sm:p-6">
+            <label className="text-label-caps text-ink-light mb-2 block">
+              Content <span className="text-vermillion">*</span>
+            </label>
+            <RichTextEditor
+              content={body}
+              onChange={setBody}
+              error={errors.body?.[0]}
+            />
+            {errors.body && (
+              <p className="text-caption text-vermillion mt-1">
+                {errors.body[0]}
+              </p>
+            )}
+          </div>
+
+          <div className="border border-rule-light bg-paper p-4 sm:p-6">
+            <label className="text-label-caps text-ink-light mb-2 block">
+              Featured Image <span className="text-ink-light font-normal normal-case">(optional)</span>
+            </label>
+            {existingImage && !imageFile && (
+              <div className="mb-4 border border-rule-light overflow-hidden">
+                <Image
+                  src={getStorageUrl(existingImage) ?? ""}
+                  alt="Current featured image"
+                  width={800}
+                  height={300}
+                  className="w-full h-40 object-cover"
+                />
+                <div className="bg-paper-dark px-3 py-2 flex items-center justify-between">
+                  <span className="text-caption text-ink-light">{existingImage.split("/").pop()}</span>
+                  <button
+                    type="button"
+                    onClick={() => setExistingImage(null)}
+                    className="text-label-caps text-vermillion hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            )}
+            {(imageFile || !existingImage) && (
+              <ImageUpload
+                onFileChange={setImageFile}
+                error={errors.featured_image?.[0]}
+              />
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-rule-light">
+            <Button
+              variant="primary"
+              onClick={handleSubmit}
+              disabled={saving}
+            >
+              {saving ? "Saving..." : status === "published" ? "Update Draft" : "Update Draft"}
+            </Button>
+            {status === "published" && (
+              <Button
+                variant="vermillion"
+                onClick={() => handlePublishToggle("published")}
+                disabled={saving}
+              >
+                Update & Keep Published
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => handlePublishToggle(status === "published" ? "draft" : "published")}
+              disabled={saving}
+            >
+              {status === "published" ? "Unpublish" : "Publish"}
+            </Button>
+            <div className="flex-1" />
+            <button
+              type="button"
+              onClick={() => setShowDelete(true)}
+              className="text-label-caps text-ink-light hover:text-vermillion transition-colors"
+            >
+              Delete Post
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {showDelete && (
+        <DeleteDialogContent
+          postTitle={title}
+          onConfirm={handleDelete}
+          onCancel={() => setShowDelete(false)}
+        />
+      )}
+    </Dialog>
   )
 }

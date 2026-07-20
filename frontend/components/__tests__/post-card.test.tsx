@@ -24,7 +24,8 @@ describe("PostCard", () => {
 
   it("renders the formatted date", () => {
     render(<PostCard post={mockPost} />)
-    expect(screen.getByText(/Jul 20, 2026/)).toBeInTheDocument()
+    const dateElements = screen.getAllByText(/Jul 20, 2026/)
+    expect(dateElements.length).toBeGreaterThanOrEqual(1)
   })
 
   it("renders the excerpt truncated to 150 characters with ellipsis", () => {
@@ -55,15 +56,11 @@ describe("PostCard", () => {
 
   it("renders a placeholder image area when no featured_image", () => {
     render(<PostCard post={mockPost} />)
-    expect(screen.getByText("Image")).toBeInTheDocument()
+    expect(screen.getByText("No Image")).toBeInTheDocument()
   })
 
-  it("renders Featured Image text when featured_image is set", () => {
-    const postWithImage = {
-      ...mockPost,
-      featured_image: "images/hero.jpg",
-    }
-    render(<PostCard post={postWithImage} />)
-    expect(screen.getByText("Featured Image")).toBeInTheDocument()
+  it("renders category label", () => {
+    render(<PostCard post={mockPost} />)
+    expect(screen.getByText("Dispatch")).toBeInTheDocument()
   })
 })
