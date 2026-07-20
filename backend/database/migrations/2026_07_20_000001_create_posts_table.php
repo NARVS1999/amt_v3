@@ -18,8 +18,9 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index('status', 'idx_posts_status');
-            $table->index(['created_at'], 'idx_posts_created_at');
         });
+
+        DB::statement('CREATE INDEX idx_posts_created_at ON posts(created_at DESC)');
     }
 
     public function down(): void
