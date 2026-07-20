@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option D — Retro Japan Newspaper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Noto Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: 'var(--paper)',
+            'paper-dark': 'var(--paper-dark)',
+            ink: 'var(--ink)',
+            'ink-light': 'var(--ink-light)',
+            vermillion: 'var(--vermillion)',
+            'vermillion-dark': 'var(--vermillion-dark)',
+            rule: 'var(--rule)',
+            'rule-light': 'var(--rule-light)',
+            seal: 'var(--seal)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --paper: #F5F0E8;
+      --paper-dark: #EDE7DA;
+      --ink: #1A1A1A;
+      --ink-light: #4A4A4A;
+      --vermillion: #C41E3A;
+      --vermillion-dark: #A01830;
+      --rule: #1A1A1A;
+      --rule-light: #B8B0A0;
+      --seal: #C41E3A;
+    }
+    .dark {
+      --paper: #1A1816;
+      --paper-dark: #222019;
+      --ink: #E8E0D0;
+      --ink-light: #A89E8E;
+      --vermillion: #E8405A;
+      --vermillion-dark: #C41E3A;
+      --rule: #3A3630;
+      --rule-light: #2E2B26;
+      --seal: #E8405A;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    /* Seigaiha (wave) pattern */
+    .seigaiha {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23B8B0A0' stroke-width='0.5' opacity='0.3'%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='25'/%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3Ccircle cx='0' cy='40' r='15'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='25'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='80' cy='40' r='10'/%3E%3Ccircle cx='80' cy='40' r='15'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='25'/%3E%3Ccircle cx='80' cy='40' r='30'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .dark .seigaiha {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%233A3630' stroke-width='0.5' opacity='0.5'%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='25'/%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3Ccircle cx='0' cy='40' r='15'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='25'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='80' cy='40' r='10'/%3E%3Ccircle cx='80' cy='40' r='15'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='25'/%3E%3Ccircle cx='80' cy='40' r='30'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Paper texture overlay */
+    .paper-texture {
+      position: relative;
+    }
+    .paper-texture::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23000' opacity='0.02'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23000' opacity='0.01'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23000' opacity='0.015'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Vertical Japanese text */
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* Stamp / hanko effect */
+    .stamp {
+      border: 2px solid var(--vermillion);
+      color: var(--vermillion);
+      transform: rotate(-3deg);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    /* Newspaper column rules */
+    .col-rule {
+      border-right: 1px solid var(--rule-light);
+    }
+    .dark .col-rule {
+      border-right-color: var(--rule-light);
+    }
+
+    /* Aged paper edge */
+    .aged-edge {
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+    }
+    .dark .aged-edge {
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.2);
+    }
+
+    /* Hover effect for post links */
+    .post-link:hover .post-title {
+      color: var(--vermillion);
+    }
+
+    /* Decorative horizontal rule */
+    .deco-rule {
+      border: none;
+      height: 3px;
+      background: var(--ink);
+      position: relative;
+    }
+    .deco-rule::after {
+      content: '◆';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--paper);
+      padding: 0 8px;
+      font-size: 10px;
+      color: var(--vermillion);
+    }
+    .dark .deco-rule::after {
+      background: var(--paper);
+    }
+
+    .deco-rule-thin {
+      border: none;
+      height: 1px;
+      background: var(--rule-light);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased paper-texture">
+
+  <!-- Top decorative bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <!-- Masthead -->
+  <header class="border-b-2 border-rule">
+    <!-- Top info bar -->
+    <div class="border-b border-rule-light">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between text-xs text-ink-light">
+        <span class="font-sans tracking-wider">REIWA 8</span>
+        <span class="font-sans tracking-wider hidden sm:block">SIMPLE CMS GAZETTE</span>
+        <div class="flex items-center gap-3">
+          <!-- Theme Toggle -->
+          <button id="themeToggle" class="inline-flex items-center justify-center h-6 w-6 rounded-sm hover:bg-paper-dark transition-colors" aria-label="Toggle theme">
+            <svg class="h-3.5 w-3.5 block dark:hidden text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" /></svg>
+            <svg class="h-3.5 w-3.5 hidden dark:block text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <a href="#" class="font-sans font-semibold tracking-wider text-ink hover:text-vermillion transition-colors">LOGIN →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main masthead -->
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-6 text-center relative">
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-none">
+        Simple<span class="text-vermillion">CMS</span>
+      </h1>
+      <div class="flex items-center justify-center gap-3 mt-2">
+        <div class="h-px flex-1 max-w-16 bg-rule-light"></div>
+        <span class="text-xs font-sans tracking-[0.25em] text-ink-light uppercase">The Daily Dispatch</span>
+        <div class="h-px flex-1 max-w-16 bg-rule-light"></div>
+      </div>
+    </div>
+
+    <!-- Edition bar -->
+    <div class="border-t border-rule-light bg-paper-dark">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between text-xs text-ink-light font-sans">
+        <span>Vol. 26 ・ No. 201</span>
+        <span class="hidden sm:inline">— EST. 2026 —</span>
+        <span>July 20, 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 aged-edge">
+
+    <!-- Lead Story / Hero Post -->
+    <section class="border-b-2 border-rule py-6 sm:py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- Lead text column -->
+        <div class="lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="stamp inline-block px-2 py-0.5 text-[10px] font-sans uppercase">Lead Story</span>
+              <span class="text-xs text-ink-light font-sans">Breaking</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-black leading-tight mb-4">
+              <a href="#" class="post-link hover:text-vermillion transition-colors">
+                The Art of Building Simple Things That Last a Lifetime
+              </a>
+            </h2>
+            <p class="font-serif text-sm sm:text-base text-ink-light leading-relaxed mb-4">
+              There's a quiet beauty in restraint. When you strip away the unnecessary, what remains speaks louder than what you added. This post explores how simplicity isn't about doing less — it's about doing what matters with intention and care, building things that endure beyond the fleeting trends of each season.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-ink-light font-sans">
+            <time datetime="2026-07-18">July 18, 2026</time>
+            <span class="text-vermillion">◆</span>
+            <span>5 min read</span>
+          </div>
+        </div>
+
+        <!-- Lead image -->
+        <div class="lg:col-span-5">
+          <figure class="border border-rule">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=500&fit=crop" alt="Featured post image" class="w-full h-48 sm:h-56 lg:h-full object-cover" />
+            <figcaption class="bg-paper-dark px-3 py-1.5 text-[10px] text-ink-light font-sans border-t border-rule-light">
+              ▲ The mountain path — where simplicity meets endurance
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decorative divider -->
+    <div class="py-2 flex items-center gap-4">
+      <div class="flex-1 deco-rule-thin"></div>
+      <span class="text-vermillion text-xs">❖</span>
+      <span class="text-[10px] font-sans tracking-[0.3em] text-ink-light uppercase">Recent Dispatches</span>
+      <span class="text-vermillion text-xs">❖</span>
+      <div class="flex-1 deco-rule-thin"></div>
+    </div>
+
+    <!-- Multi-column post grid -->
+    <section class="py-6 sm:py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
+
+        <!-- Post 1 -->
+        <article class="p-4 sm:p-5 lg:border-r lg:border-rule-light lg:pr-6">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1499750310107-5fef21a66b2b?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Tech</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-07-15" class="text-[10px] text-ink-light font-sans">Jul 15</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">Why Less Code Means Fewer Bugs in Production</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            Every line of code is a liability. The more you write, the more surface area you create for bugs to hide. Here's how embracing constraints leads to more reliable software systems.
+          </p>
+        </article>
+
+        <!-- Post 2 -->
+        <article class="p-4 sm:p-5 lg:border-r lg:border-rule-light lg:pr-6">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Design</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-07-12" class="text-[10px] text-ink-light font-sans">Jul 12</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">Designing for the Reader, Not the Writer</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            Content platforms often optimize for the creator's workflow. But the reader's experience should come first — faster loads, cleaner layouts, zero distractions from the path.
+          </p>
+        </article>
+
+        <!-- Post 3 -->
+        <article class="p-4 sm:p-5">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Data</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-07-08" class="text-[10px] text-ink-light font-sans">Jul 8</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">The Database You Already Have Sitting There</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            MySQL has been powering the web for decades. Before reaching for the latest database trend, consider whether the tool you already know can handle the job at hand.
+          </p>
+        </article>
+
+        <!-- Post 4 -->
+        <article class="p-4 sm:p-5 lg:border-r lg:border-rule-light lg:pr-6 border-t border-rule-light md:border-t-0">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Opinion</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-07-03" class="text-[10px] text-ink-light font-sans">Jul 3</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">Ship It: The Case for Adequate Software</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            Perfection is the enemy of done. Sometimes the best product is the one that ships today with 80% of the features, not the one that never launches at 100%.
+          </p>
+        </article>
+
+        <!-- Post 5 -->
+        <article class="p-4 sm:p-5 lg:border-r lg:border-rule-light lg:pr-6 border-t border-rule-light md:border-t-0">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1432821596592-e2c18b78144f?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Style</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-06-28" class="text-[10px] text-ink-light font-sans">Jun 28</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">Tailwind Changed How I Think About CSS</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            Utility-first felt wrong at first. Then it clicked. Now I can't imagine going back to writing custom CSS classes for every single component in the system.
+          </p>
+        </article>
+
+        <!-- Post 6 -->
+        <article class="p-4 sm:p-5 border-t border-rule-light md:border-t-0">
+          <figure class="mb-3 border border-rule-light overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=220&fit=crop" alt="" class="w-full h-36 object-cover hover:scale-105 transition-transform duration-500" />
+          </figure>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-[10px] font-sans font-bold tracking-wider text-vermillion uppercase">Craft</span>
+            <span class="text-ink-light text-[10px]">•</span>
+            <time datetime="2026-06-22" class="text-[10px] text-ink-light font-sans">Jun 22</time>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug mb-2">
+            <a href="#" class="post-link hover:text-vermillion transition-colors">
+              <span class="post-title">Laravel and the Joy of Convention Over Config</span>
+            </a>
+          </h3>
+          <p class="text-xs sm:text-sm text-ink-light font-serif leading-relaxed line-clamp-3">
+            When the framework makes the right choice for you, you spend less time deciding and more time building. That's the real productivity unlock in modern development.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Decorative divider with wave pattern -->
+    <div class="seigaiha h-8 border-y border-rule-light"></div>
+
+    <!-- Pagination -->
+    <nav class="py-6 flex items-center justify-center gap-2" aria-label="Pagination">
+      <a href="#" class="inline-flex items-center justify-center h-9 px-3 rounded-sm text-xs font-sans font-semibold tracking-wider border border-rule hover:bg-paper-dark transition-colors text-ink-light pointer-events-none opacity-40">
+        ← PREV
+      </a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-sm text-xs font-sans font-bold border-2 border-ink bg-ink text-paper">1</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-sm text-xs font-sans font-semibold border border-rule-light hover:bg-paper-dark transition-colors">2</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-sm text-xs font-sans font-semibold border border-rule-light hover:bg-paper-dark transition-colors">3</a>
+      <span class="text-ink-light text-xs px-1">…</span>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-sm text-xs font-sans font-semibold border border-rule-light hover:bg-paper-dark transition-colors">12</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 px-3 rounded-sm text-xs font-sans font-semibold tracking-wider border border-rule hover:bg-paper-dark transition-colors">
+        NEXT →
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t-2 border-rule mt-4">
+    <div class="seigaiha">
+      <div class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center sm:text-left">
+
+          <!-- Col 1: Brand -->
+          <div>
+            <h3 class="font-display text-xl font-black mb-2">Simple<span class="text-vermillion">CMS</span></h3>
+            <p class="text-xs text-ink-light font-serif leading-relaxed">
+              A lightweight dispatch system for publishing content. Built with precision and care.
+            </p>
+          </div>
+
+          <!-- Col 2: Links -->
+          <div>
+            <h4 class="text-[10px] font-sans font-bold tracking-[0.2em] text-ink-light uppercase mb-3">Sections</h4>
+            <ul class="space-y-1.5 text-sm font-serif">
+              <li><a href="#" class="hover:text-vermillion transition-colors">Latest Dispatches</a></li>
+              <li><a href="#" class="hover:text-vermillion transition-colors">About the Press</a></li>
+              <li><a href="#" class="hover:text-vermillion transition-colors">Login to Editor</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Stamp -->
+          <div class="flex flex-col items-center sm:items-end justify-center">
+            <div class="stamp w-16 h-16 rounded-full flex items-center justify-center text-center text-[8px] leading-tight p-2">
+              THE<br/>PRESS
+            </div>
+            <p class="text-[10px] text-ink-light font-sans mt-3">© 2026 All Rights Reserved</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-rule-light bg-paper-dark">
+      <div class="max-w-6xl mx-auto px-4 py-2 text-center text-[10px] text-ink-light font-sans tracking-wider">
+        BUILT WITH LARAVEL ・ NEXT.JS ・ MYSQL ・ TAILWIND CSS
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom vermillion bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      html.classList.add('dark');
+    }
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>

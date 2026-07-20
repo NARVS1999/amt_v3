@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option A — Clean Editorial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            border: 'hsl(var(--border))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            muted: 'hsl(var(--muted))',
+            'muted-foreground': 'hsl(var(--muted-foreground))',
+            card: 'hsl(var(--card))',
+            'card-foreground': 'hsl(var(--card-foreground))',
+            primary: 'hsl(var(--primary))',
+            'primary-foreground': 'hsl(var(--primary-foreground))',
+            accent: 'hsl(var(--accent))',
+            'accent-foreground': 'hsl(var(--accent-foreground))',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 240 10% 3.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 240 10% 3.9%;
+      --muted: 240 4.8% 95.9%;
+      --muted-foreground: 240 3.8% 46.1%;
+      --border: 240 5.9% 90%;
+      --primary: 240 5.9% 10%;
+      --primary-foreground: 0 0% 98%;
+      --accent: 240 4.8% 95.9%;
+      --accent-foreground: 240 5.9% 10%;
+    }
+    .dark {
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 6%;
+      --card-foreground: 0 0% 98%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --accent: 240 3.7% 15.9%;
+      --accent-foreground: 0 0% 98%;
+    }
+    body {
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="text-xl font-bold tracking-tight">SimpleCMS</a>
+      <div class="flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="inline-flex items-center justify-center h-9 w-9 rounded-md border border-border hover:bg-accent transition-colors" aria-label="Toggle theme">
+          <svg class="h-4 w-4 block dark:hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" /></svg>
+          <svg class="h-4 w-4 hidden dark:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <a href="#" class="inline-flex items-center justify-center h-9 px-4 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Hero: Latest Post -->
+    <article class="mb-12 sm:mb-16">
+      <div class="rounded-xl overflow-hidden border border-border bg-card">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop" alt="Featured post image" class="w-full h-56 sm:h-72 lg:h-96 object-cover" />
+        <div class="p-6 sm:p-8 lg:p-10">
+          <span class="inline-block text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Latest Post</span>
+          <h1 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight mb-4">
+            <a href="#" class="hover:text-muted-foreground transition-colors">The Art of Building Simple Things That Last</a>
+          </h1>
+          <p class="text-muted-foreground text-base sm:text-lg leading-relaxed mb-4 max-w-2xl">
+            There's a quiet beauty in restraint. When you strip away the unnecessary, what remains speaks louder. This post explores how simplicity isn't about doing less — it's about doing what matters with intention and care.
+          </p>
+          <div class="flex items-center gap-3 text-sm text-muted-foreground">
+            <time datetime="2026-07-18">July 18, 2026</time>
+            <span class="text-border">|</span>
+            <span>5 min read</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Section Label -->
+    <div class="flex items-center gap-4 mb-8">
+      <h2 class="font-serif text-xl sm:text-2xl font-bold whitespace-nowrap">Recent Posts</h2>
+      <div class="flex-1 h-px bg-border"></div>
+    </div>
+
+    <!-- Post Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-12">
+
+      <!-- Post Card 1 -->
+      <article class="group rounded-lg border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow duration-300">
+        <img src="https://images.unsplash.com/photo-1499750310107-5fef21a66b2b?w=600&h=340&fit=crop" alt="" class="w-full h-44 sm:h-48 object-cover" />
+        <div class="p-5 sm:p-6">
+          <time datetime="2026-07-15" class="text-xs text-muted-foreground">July 15, 2026</time>
+          <h3 class="font-serif text-lg sm:text-xl font-bold mt-2 mb-3 leading-snug">
+            <a href="#" class="hover:text-muted-foreground transition-colors">Why Less Code Means Fewer Bugs</a>
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            Every line of code is a liability. The more you write, the more surface area you create for bugs to hide. Here's how embracing constraints leads to more reliable software.
+          </p>
+        </div>
+      </article>
+
+      <!-- Post Card 2 -->
+      <article class="group rounded-lg border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow duration-300">
+        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&h=340&fit=crop" alt="" class="w-full h-44 sm:h-48 object-cover" />
+        <div class="p-5 sm:p-6">
+          <time datetime="2026-07-12" class="text-xs text-muted-foreground">July 12, 2026</time>
+          <h3 class="font-serif text-lg sm:text-xl font-bold mt-2 mb-3 leading-snug">
+            <a href="#" class="hover:text-muted-foreground transition-colors">Designing for the Reader, Not the Writer</a>
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            Content platforms often optimize for the creator's workflow. But the reader's experience should come first — faster loads, cleaner layouts, zero distractions.
+          </p>
+        </div>
+      </article>
+
+      <!-- Post Card 3 -->
+      <article class="group rounded-lg border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow duration-300">
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=340&fit=crop" alt="" class="w-full h-44 sm:h-48 object-cover" />
+        <div class="p-5 sm:p-6">
+          <time datetime="2026-07-08" class="text-xs text-muted-foreground">July 8, 2026</time>
+          <h3 class="font-serif text-lg sm:text-xl font-bold mt-2 mb-3 leading-snug">
+            <a href="#" class="hover:text-muted-foreground transition-colors">The Database You Already Have</a>
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            MySQL has been powering the web for decades. Before reaching for the latest database trend, consider whether the tool you already know can handle the job.
+          </p>
+        </div>
+      </article>
+
+      <!-- Post Card 4 -->
+      <article class="group rounded-lg border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow duration-300">
+        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=340&fit=crop" alt="" class="w-full h-44 sm:h-48 object-cover" />
+        <div class="p-5 sm:p-6">
+          <time datetime="2026-07-03" class="text-xs text-muted-foreground">July 3, 2026</time>
+          <h3 class="font-serif text-lg sm:text-xl font-bold mt-2 mb-3 leading-snug">
+            <a href="#" class="hover:text-muted-foreground transition-colors">Ship It: The Case for Perfectly Adequate Software</a>
+          </h3>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            Perfection is the enemy of done. Sometimes the best product is the one that ships today with 80% of the features, not the one that never launches at 100%.
+          </p>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Pagination -->
+    <nav class="flex items-center justify-center gap-2" aria-label="Pagination">
+      <a href="#" class="inline-flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium border border-border hover:bg-accent transition-colors text-muted-foreground pointer-events-none opacity-50">
+        <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Previous
+      </a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-md text-sm font-medium bg-primary text-primary-foreground">1</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-md text-sm font-medium border border-border hover:bg-accent transition-colors">2</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 w-9 rounded-md text-sm font-medium border border-border hover:bg-accent transition-colors">3</a>
+      <a href="#" class="inline-flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium border border-border hover:bg-accent transition-colors">
+        Next
+        <svg class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-border mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-sm text-muted-foreground">
+      &copy; 2026 SimpleCMS. Built with Laravel &amp; Next.js.
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    // Load saved theme
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      html.classList.add('dark');
+    }
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>

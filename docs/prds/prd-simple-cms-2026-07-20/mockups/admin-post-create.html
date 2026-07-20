@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Post — SimpleCMS Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Noto Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: 'var(--paper)',
+            'paper-dark': 'var(--paper-dark)',
+            ink: 'var(--ink)',
+            'ink-light': 'var(--ink-light)',
+            vermillion: 'var(--vermillion)',
+            'vermillion-dark': 'var(--vermillion-dark)',
+            rule: 'var(--rule)',
+            'rule-light': 'var(--rule-light)',
+            seal: 'var(--seal)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen antialiased paper-texture">
+
+  <!-- Top decorative bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <!-- Admin Header -->
+  <header class="border-b-2 border-rule bg-paper">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="font-display text-xl font-black tracking-tight">
+          Simple<span class="text-vermillion">CMS</span>
+        </a>
+        <span class="text-[10px] font-sans tracking-wider text-ink-light uppercase hidden sm:inline">Editor Dashboard</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="themeToggle" class="inline-flex items-center justify-center h-7 w-7 rounded-sm border border-rule-light hover:bg-paper-dark transition-colors" aria-label="Toggle theme">
+          <svg class="h-3.5 w-3.5 block dark:hidden text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" /></svg>
+          <svg class="h-3.5 w-3.5 hidden dark:block text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center h-7 px-3 rounded-sm text-[10px] font-sans font-semibold tracking-wider border border-rule-light hover:bg-paper-dark transition-colors">LOGOUT</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+      <!-- Sidebar Navigation -->
+      <aside class="lg:w-48 flex-shrink-0">
+        <nav class="border border-rule-light bg-paper">
+          <a href="admin-posts.html" class="flex items-center gap-2 px-4 py-3 text-sm font-sans font-semibold border-b border-rule-light text-ink hover:bg-paper-dark transition-colors">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Posts
+          </a>
+          <a href="admin-users.html" class="flex items-center gap-2 px-4 py-3 text-sm font-sans text-ink-light hover:bg-paper-dark transition-colors">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg>
+            Users
+          </a>
+          <a href="index.html" class="flex items-center gap-2 px-4 py-3 text-sm font-sans text-ink-light hover:bg-paper-dark transition-colors border-t border-rule-light">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            View Site
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1">
+
+        <!-- Page Header -->
+        <div class="flex items-center gap-4 mb-6">
+          <a href="admin-posts.html" class="text-ink-light hover:text-vermillion transition-colors">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </a>
+          <div>
+            <h1 class="font-display text-2xl font-black">Create New Post</h1>
+            <p class="text-xs text-ink-light font-sans mt-1">Draft a new dispatch for publication.</p>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <form action="admin-posts.html" method="get" class="space-y-6">
+          
+          <!-- Title -->
+          <div class="border border-rule-light bg-paper p-4 sm:p-6">
+            <label for="title" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-2">Post Title <span class="text-vermillion">*</span></label>
+            <input type="text" id="title" name="title" required placeholder="Enter your post title..." class="input-newspaper text-lg font-display font-bold" />
+            <p class="text-[10px] text-ink-light font-sans mt-1.5">Maximum 255 characters</p>
+          </div>
+
+          <!-- Body -->
+          <div class="border border-rule-light bg-paper p-4 sm:p-6">
+            <label for="body" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-2">Content <span class="text-vermillion">*</span></label>
+            
+            <!-- Toolbar -->
+            <div class="border border-rule-light bg-paper-dark p-2 flex items-center gap-1 mb-2">
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Bold">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/></svg>
+              </button>
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Italic">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 4h4m-2 0l-4 16m0 0h4"/></svg>
+              </button>
+              <div class="w-px h-5 bg-rule-light mx-1"></div>
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Heading">
+                <span class="text-xs font-bold">H1</span>
+              </button>
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Heading 2">
+                <span class="text-xs font-bold">H2</span>
+              </button>
+              <div class="w-px h-5 bg-rule-light mx-1"></div>
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Bullet List">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button type="button" class="h-7 w-7 flex items-center justify-center rounded-sm hover:bg-paper transition-colors text-ink-light hover:text-ink" title="Link">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              </button>
+            </div>
+
+            <textarea id="body" name="body" required rows="12" placeholder="Write your content here..." class="input-newspaper resize-y"></textarea>
+            <p class="text-[10px] text-ink-light font-sans mt-1.5">Supports basic HTML formatting</p>
+          </div>
+
+          <!-- Featured Image -->
+          <div class="border border-rule-light bg-paper p-4 sm:p-6">
+            <label for="image" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-2">Featured Image <span class="text-ink-light font-normal normal-case">(optional)</span></label>
+            
+            <div class="border-2 border-dashed border-rule-light rounded-sm p-8 text-center hover:border-vermillion transition-colors cursor-pointer">
+              <svg class="h-10 w-10 mx-auto text-ink-light mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <p class="text-sm font-serif text-ink-light mb-1">Click to upload or drag and drop</p>
+              <p class="text-[10px] font-sans text-ink-light">PNG, JPG, WEBP up to 5MB</p>
+              <input type="file" id="image" name="image" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-rule-light">
+            <button type="submit" class="btn-primary">Save as Draft</button>
+            <button type="button" class="btn-vermillion">Save & Publish</button>
+            <a href="admin-posts.html" class="btn-secondary text-center">Cancel</a>
+          </div>
+
+        </form>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Bottom vermillion bar -->
+  <div class="h-1 bg-vermillion mt-8"></div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      html.classList.add('dark');
+    }
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // File upload preview
+    const imageInput = document.getElementById('image');
+    const uploadArea = imageInput.parentElement;
+    uploadArea.addEventListener('click', () => imageInput.click());
+    imageInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        uploadArea.innerHTML = `
+          <div class="text-vermillion font-sans font-semibold text-sm">
+            ✓ ${e.target.files[0].name}
+          </div>
+          <p class="text-[10px] font-sans text-ink-light mt-1">Click to change</p>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

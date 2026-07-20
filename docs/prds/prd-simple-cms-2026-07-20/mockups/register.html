@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — SimpleCMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Noto Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: 'var(--paper)',
+            'paper-dark': 'var(--paper-dark)',
+            ink: 'var(--ink)',
+            'ink-light': 'var(--ink-light)',
+            vermillion: 'var(--vermillion)',
+            'vermillion-dark': 'var(--vermillion-dark)',
+            rule: 'var(--rule)',
+            'rule-light': 'var(--rule-light)',
+            seal: 'var(--seal)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen antialiased paper-texture flex flex-col">
+
+  <!-- Top decorative bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <!-- Masthead (compact) -->
+  <header class="border-b-2 border-rule">
+    <div class="max-w-md mx-auto px-4 py-3 text-center">
+      <a href="index.html" class="font-display text-2xl font-black tracking-tight">
+        Simple<span class="text-vermillion">CMS</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md">
+
+      <!-- Form Card -->
+      <div class="border-2 border-rule bg-paper p-6 sm:p-8">
+        
+        <!-- Header -->
+        <div class="text-center mb-6">
+          <div class="stamp inline-block px-3 py-1 text-[10px] uppercase mb-3">New Account</div>
+          <h1 class="font-display text-2xl font-black">Register</h1>
+          <p class="text-xs text-ink-light font-sans mt-2">Create your editor account to access the press room.</p>
+        </div>
+
+        <!-- Form -->
+        <form action="login.html" method="get" class="space-y-4">
+          
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-1.5">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="editor@simplecms.com" class="input-newspaper" />
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="password" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-1.5">Password</label>
+            <input type="password" id="password" name="password" required minlength="8" placeholder="Minimum 8 characters" class="input-newspaper" />
+          </div>
+
+          <!-- Confirm Password -->
+          <div>
+            <label for="password-confirm" class="block text-[10px] font-sans font-bold tracking-wider uppercase text-ink-light mb-1.5">Confirm Password</label>
+            <input type="password" id="password-confirm" name="password_confirmation" required placeholder="Re-enter your password" class="input-newspaper" />
+          </div>
+
+          <!-- Role notice -->
+          <div class="bg-paper-dark border border-rule-light p-3 text-xs text-ink-light font-serif">
+            <strong class="font-sans text-[10px] uppercase tracking-wider">Note:</strong> New accounts are assigned the <span class="font-bold">Viewer</span> role by default. An admin must upgrade your role to publish content.
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-primary w-full">Create Account</button>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 my-6">
+          <div class="flex-1 h-px bg-rule-light"></div>
+          <span class="text-[10px] font-sans tracking-wider text-ink-light uppercase">or</span>
+          <div class="flex-1 h-px bg-rule-light"></div>
+        </div>
+
+        <!-- Login link -->
+        <p class="text-center text-sm font-serif text-ink-light">
+          Already have an account? <a href="login.html" class="text-vermillion font-bold hover:underline">Login here</a>
+        </p>
+      </div>
+
+      <!-- Back link -->
+      <div class="text-center mt-4">
+        <a href="index.html" class="text-xs font-sans text-ink-light hover:text-vermillion transition-colors">← Back to Dispatches</a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-rule-light">
+    <div class="max-w-md mx-auto px-4 py-3 text-center text-[10px] text-ink-light font-sans tracking-wider">
+      © 2026 SIMPLECMS ・ ALL RIGHTS RESERVED
+    </div>
+  </footer>
+
+  <!-- Bottom vermillion bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      html.classList.add('dark');
+    }
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+      });
+    }
+  </script>
+</body>
+</html>

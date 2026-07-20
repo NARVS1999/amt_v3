@@ -1,0 +1,301 @@
+/* ============================================
+   SimpleCMS — Retro Newspaper Theme
+   Shared Styles
+   ============================================ */
+
+:root {
+  --paper: #F5F0E8;
+  --paper-dark: #EDE7DA;
+  --ink: #1A1A1A;
+  --ink-light: #4A4A4A;
+  --vermillion: #C41E3A;
+  --vermillion-dark: #A01830;
+  --rule: #1A1A1A;
+  --rule-light: #B8B0A0;
+  --seal: #C41E3A;
+}
+
+.dark {
+  --paper: #1A1816;
+  --paper-dark: #222019;
+  --ink: #E8E0D0;
+  --ink-light: #A89E8E;
+  --vermillion: #E8405A;
+  --vermillion-dark: #C41E3A;
+  --rule: #3A3630;
+  --rule-light: #2E2B26;
+  --seal: #E8405A;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+/* Seigaiha (wave) pattern */
+.seigaiha {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23B8B0A0' stroke-width='0.5' opacity='0.3'%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='25'/%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3Ccircle cx='0' cy='40' r='15'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='25'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='80' cy='40' r='10'/%3E%3Ccircle cx='80' cy='40' r='15'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='25'/%3E%3Ccircle cx='80' cy='40' r='30'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark .seigaiha {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%233A3630' stroke-width='0.5' opacity='0.5'%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='25'/%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3Ccircle cx='0' cy='40' r='15'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='25'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='80' cy='40' r='10'/%3E%3Ccircle cx='80' cy='40' r='15'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='25'/%3E%3Ccircle cx='80' cy='40' r='30'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Paper texture overlay */
+.paper-texture {
+  position: relative;
+}
+
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23000' opacity='0.02'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23000' opacity='0.01'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23000' opacity='0.015'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Stamp / hanko effect */
+.stamp {
+  border: 2px solid var(--vermillion);
+  color: var(--vermillion);
+  transform: rotate(-3deg);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+/* Aged paper edge */
+.aged-edge {
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+}
+
+.dark .aged-edge {
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.2);
+}
+
+/* Hover effect for post links */
+.post-link:hover .post-title {
+  color: var(--vermillion);
+}
+
+/* Decorative horizontal rule */
+.deco-rule {
+  border: none;
+  height: 3px;
+  background: var(--ink);
+  position: relative;
+}
+
+.deco-rule::after {
+  content: '◆';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  padding: 0 8px;
+  font-size: 10px;
+  color: var(--vermillion);
+}
+
+.dark .deco-rule::after {
+  background: var(--paper);
+}
+
+.deco-rule-thin {
+  border: none;
+  height: 1px;
+  background: var(--rule-light);
+}
+
+/* Form inputs */
+.input-newspaper {
+  background: var(--paper);
+  border: 1px solid var(--rule-light);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  font-family: 'Noto Serif', Georgia, serif;
+  font-size: 0.875rem;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.input-newspaper:focus {
+  outline: none;
+  border-color: var(--vermillion);
+}
+
+.input-newspaper::placeholder {
+  color: var(--ink-light);
+  opacity: 0.6;
+}
+
+/* Button styles */
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 0.5rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--vermillion);
+  border-color: var(--vermillion);
+  color: white;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-light);
+  padding: 0.5rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: var(--paper-dark);
+  border-color: var(--ink);
+}
+
+.btn-vermillion {
+  background: var(--vermillion);
+  color: white;
+  border: 1px solid var(--vermillion);
+  padding: 0.5rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-vermillion:hover {
+  background: var(--vermillion-dark);
+  border-color: var(--vermillion-dark);
+}
+
+/* Badge styles */
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.badge-published {
+  background: var(--vermillion);
+  color: white;
+}
+
+.badge-draft {
+  background: var(--paper-dark);
+  color: var(--ink-light);
+  border: 1px solid var(--rule-light);
+}
+
+.badge-admin {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.badge-viewer {
+  background: var(--paper-dark);
+  color: var(--ink-light);
+  border: 1px solid var(--rule-light);
+}
+
+/* Table styles */
+.table-newspaper {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Noto Serif', Georgia, serif;
+}
+
+.table-newspaper th {
+  background: var(--paper-dark);
+  border-bottom: 2px solid var(--rule);
+  padding: 0.75rem;
+  text-align: left;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+}
+
+.table-newspaper td {
+  border-bottom: 1px solid var(--rule-light);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.table-newspaper tr:hover {
+  background: var(--paper-dark);
+}
+
+/* Mobile responsive table */
+@media (max-width: 768px) {
+  .table-newspaper,
+  .table-newspaper thead,
+  .table-newspaper tbody,
+  .table-newspaper th,
+  .table-newspaper td,
+  .table-newspaper tr {
+    display: block;
+  }
+  
+  .table-newspaper thead {
+    display: none;
+  }
+  
+  .table-newspaper tr {
+    border: 1px solid var(--rule-light);
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+  }
+  
+  .table-newspaper td {
+    border: none;
+    padding: 0.25rem 0;
+    position: relative;
+    padding-left: 50%;
+  }
+  
+  .table-newspaper td:before {
+    position: absolute;
+    left: 0;
+    width: 45%;
+    padding-right: 0.5rem;
+    white-space: nowrap;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+  
+  .table-newspaper td:nth-of-type(1):before { content: "Title"; }
+  .table-newspaper td:nth-of-type(2):before { content: "Status"; }
+  .table-newspaper td:nth-of-type(3):before { content: "Date"; }
+  .table-newspaper td:nth-of-type(4):before { content: "Actions"; }
+}

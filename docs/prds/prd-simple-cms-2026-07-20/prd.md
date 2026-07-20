@@ -17,7 +17,7 @@ The document focuses on three core capabilities: a public landing page, post cre
 
 A lightweight, fast CMS that allows administrators to publish content (posts) and visitors to read them. The system prioritizes simplicity and speed-to-launch over feature richness. Content authors manage posts through a clean, minimal interface. Visitors browse published content through a responsive landing page.
 
-The CMS solves the problem of "I need to publish content online without building a full blog platform or using WordPress." It is opinionated in its minimalism: no comments, no categories, no tags, no complex workflows — just posts and publishing.
+The CMS solves the problem of "I need to publish content online without building a full blog platform or using WordPress." It is opinionated in its minimalism: no comments, no categories, no tags, no complex workflows — just posts and publishing. The interface supports both dark and light themes, allowing users to choose their preferred reading experience based on ambient lighting or personal preference.
 
 ## 2. Target User
 
@@ -48,6 +48,9 @@ The CMS solves the problem of "I need to publish content online without building
 - **Viewer** — A user role with read-only access to the admin interface. Can view posts but cannot modify them.
 - **Landing Page** — The public-facing homepage displaying a list of published posts in reverse chronological order.
 - **Admin Dashboard** — The authenticated interface for managing posts and users.
+- **Dark Mode** — A color theme with light text on a dark background, reducing eye strain in low-light environments.
+- **Light Mode** — A color theme with dark text on a light background, optimized for bright environments and traditional reading.
+- **Theme Toggle** — A UI control (typically a button or switch) that allows users to switch between dark and light modes. The preference is persisted across sessions.
 
 ## 4. Features
 
@@ -94,6 +97,20 @@ All pages — both public-facing (landing page, post detail) and admin interface
 - Admin forms (create/edit post, user management) stack vertically on mobile and remain fully usable
 - Admin action buttons (edit, delete, publish/unpublish) remain tappable on mobile (minimum 44×44px touch targets)
 - Sidebar or top navigation collapses to a hamburger menu on mobile in the admin interface
+
+#### FR-14: Theme Toggle (Dark/Light Mode)
+
+Every page in the application — both public-facing and admin — includes a theme toggle control that allows users to switch between dark mode and light mode. The user's theme preference is persisted in browser storage and restored on subsequent visits. If no preference is stored, the system respects the operating system's preferred color scheme.
+
+**Consequences (testable):**
+- A theme toggle button is visible in the header of every page (public landing, post detail, login, register, all admin pages)
+- Clicking the toggle switches between dark mode (light text on dark background) and light mode (dark text on light background)
+- All UI elements (text, backgrounds, borders, buttons, form inputs, badges) adapt their colors appropriately in both themes
+- Theme preference is stored in localStorage (or equivalent browser storage) and persists across page reloads and new sessions
+- On first visit (no stored preference), the system detects the OS-level color scheme preference via `prefers-color-scheme` media query and applies the matching theme
+- Theme transition is instantaneous (no page reload required)
+- Both themes meet WCAG 2.1 AA contrast requirements (minimum 4.5:1 for normal text, 3:1 for large text)
+- The toggle button displays an icon indicating the current mode (e.g., moon icon in light mode, sun icon in dark mode)
 
 ### 4.2 Post Management
 
@@ -253,6 +270,8 @@ The following are explicitly **not** included in v1 to prevent feature creep:
 
 **NFR-3: Security** — All user input must be sanitized to prevent XSS attacks. Passwords must be hashed using bcrypt or argon2. CSRF protection must be enabled on all forms. SQL queries must use parameterized statements (Eloquent ORM handles this by default). Admin routes must enforce authentication and role checks on every request.
 
+**NFR-4: Theme Support (Dark/Light Mode)** — The application must support both dark and light color themes across all pages. This is implemented client-side using CSS custom properties (CSS variables) and Tailwind CSS's `darkMode: 'class'` configuration. Theme preference is stored in browser localStorage and persists across sessions. The implementation must not require a page reload to switch themes. Both themes must maintain WCAG 2.1 AA accessibility standards for color contrast. The theme toggle is a global UI element present in the header of every page.
+
 ## 7. MVP Scope
 
 ### 7.1 In Scope
@@ -266,6 +285,7 @@ The following are explicitly **not** included in v1 to prevent feature creep:
 - Basic user management (role assignment)
 - Mobile-responsive design for both public pages and admin dashboard (mobile/tablet/desktop)
 - Featured image upload for posts
+- Dark/light mode theme toggle with persistent preference (client-side storage)
 
 ### 7.2 Out of Scope for MVP
 
@@ -309,3 +329,6 @@ The following are explicitly **not** included in v1 to prevent feature creep:
 - **[ASSUMPTION]** The system supports a small number of concurrent users (< 100) — no advanced caching or scaling needed for v1
 - **[ASSUMPTION]** All timestamps are stored in UTC and displayed in the user's local timezone (or a single timezone for v1)
 - **[ASSUMPTION]** The landing page and admin interface are part of the same Next.js application (not separate apps)
+- **[ASSUMPTION]** Dark/light mode theme preference is stored client-side in browser localStorage (not in user accounts or server-side) — this means theme preference is per-device, not per-user-account
+- **[ASSUMPTION]** Theme toggle is implemented using Tailwind CSS's `darkMode: 'class'` configuration with CSS custom properties for color tokens
+- **[ASSUMPTION]** Both dark and light themes are designed to meet WCAG 2.1 AA contrast requirements without requiring additional accessibility testing per theme

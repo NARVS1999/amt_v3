@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post Detail — SimpleCMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Noto Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: 'var(--paper)',
+            'paper-dark': 'var(--paper-dark)',
+            ink: 'var(--ink)',
+            'ink-light': 'var(--ink-light)',
+            vermillion: 'var(--vermillion)',
+            'vermillion-dark': 'var(--vermillion-dark)',
+            rule: 'var(--rule)',
+            'rule-light': 'var(--rule-light)',
+            seal: 'var(--seal)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen antialiased paper-texture">
+
+  <!-- Top decorative bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <!-- Masthead (compact) -->
+  <header class="border-b-2 border-rule">
+    <div class="border-b border-rule-light">
+      <div class="max-w-4xl mx-auto px-4 py-1.5 flex items-center justify-between text-xs text-ink-light">
+        <a href="index.html" class="font-sans tracking-wider hover:text-vermillion transition-colors">← BACK TO DISPATCHES</a>
+        <div class="flex items-center gap-3">
+          <button id="themeToggle" class="inline-flex items-center justify-center h-6 w-6 rounded-sm hover:bg-paper-dark transition-colors" aria-label="Toggle theme">
+            <svg class="h-3.5 w-3.5 block dark:hidden text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" /></svg>
+            <svg class="h-3.5 w-3.5 hidden dark:block text-ink" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <a href="login.html" class="font-sans font-semibold tracking-wider text-ink hover:text-vermillion transition-colors">LOGIN →</a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-4xl mx-auto px-4 py-3 text-center">
+      <a href="index.html" class="font-display text-2xl sm:text-3xl font-black tracking-tight">
+        Simple<span class="text-vermillion">CMS</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 aged-edge">
+
+    <!-- Article -->
+    <article>
+      <!-- Category + Date -->
+      <div class="flex items-center gap-3 mb-4 text-xs text-ink-light font-sans">
+        <span class="stamp inline-block px-2 py-0.5 text-[10px] uppercase">Tech</span>
+        <time datetime="2026-07-18">July 18, 2026</time>
+        <span class="text-vermillion">◆</span>
+        <span>5 min read</span>
+      </div>
+
+      <!-- Title -->
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black leading-tight mb-6">
+        The Art of Building Simple Things That Last a Lifetime
+      </h1>
+
+      <!-- Featured Image -->
+      <figure class="mb-8 border border-rule">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop" alt="Featured post image" class="w-full h-64 sm:h-80 lg:h-96 object-cover" />
+        <figcaption class="bg-paper-dark px-4 py-2 text-xs text-ink-light font-sans border-t border-rule-light">
+          ▲ The mountain path — where simplicity meets endurance
+        </figcaption>
+      </figure>
+
+      <!-- Article Body -->
+      <div class="font-serif text-base sm:text-lg leading-relaxed space-y-6 text-ink">
+        <p class="first-letter:text-5xl first-letter:font-display first-letter:font-black first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-vermillion">
+          There's a quiet beauty in restraint. When you strip away the unnecessary, what remains speaks louder than what you added. This post explores how simplicity isn't about doing less — it's about doing what matters with intention and care, building things that endure beyond the fleeting trends of each season.
+        </p>
+
+        <p>
+          In a world obsessed with more — more features, more complexity, more everything — the act of choosing less becomes almost revolutionary. The Japanese concept of <em>ma</em> (間) speaks to this: the beauty of negative space, the power of what's left unsaid. When we apply this philosophy to our work, whether it's writing code, designing interfaces, or crafting content, we create things that breathe.
+        </p>
+
+        <h2 class="font-display text-2xl font-bold mt-10 mb-4">The Weight of Every Line</h2>
+
+        <p>
+          Every line of code you write is a liability. It's something you must maintain, debug, and explain to the next developer who reads it. The more you write, the more surface area you create for bugs to hide. This isn't an argument against writing code — it's an argument for writing <strong>only the code that matters</strong>.
+        </p>
+
+        <p>
+          Consider the difference between a Swiss Army knife and a chef's knife. The Swiss Army knife does many things adequately. The chef's knife does one thing exceptionally well. When you're building software, ask yourself: are you building a Swiss Army knife, or are you building the best chef's knife the world has ever seen?
+        </p>
+
+        <blockquote class="border-l-4 border-vermillion pl-6 my-8 italic text-ink-light">
+          "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away."
+          <footer class="text-sm mt-2 not-italic">— Antoine de Saint-Exupéry</footer>
+        </blockquote>
+
+        <h2 class="font-display text-2xl font-bold mt-10 mb-4">Building to Last</h2>
+
+        <p>
+          The things that last — the great buildings, the timeless novels, the software that runs the world for decades — share a common trait: they are simple at their core. They do one thing well, and they do it with a craftsmanship that borders on obsession.
+        </p>
+
+        <p>
+          When you build with simplicity as your guiding principle, you're not just making something easier to use. You're making something easier to maintain, easier to extend, and easier to understand. You're building something that the next generation can pick up and carry forward, rather than something they'll need to tear down and rebuild.
+        </p>
+
+        <p>
+          So the next time you're tempted to add "just one more feature," pause. Ask yourself: does this make the thing better, or does it just make it more? Because sometimes, the most powerful thing you can do is nothing at all.
+        </p>
+      </div>
+
+      <!-- Article Footer -->
+      <div class="mt-12 pt-6 border-t-2 border-rule">
+        <div class="flex items-center justify-between text-xs text-ink-light font-sans">
+          <span>Published in SimpleCMS Gazette</span>
+          <a href="index.html" class="hover:text-vermillion transition-colors font-semibold">← ALL DISPATCHES</a>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t-2 border-rule mt-8">
+    <div class="border-t border-rule-light bg-paper-dark">
+      <div class="max-w-4xl mx-auto px-4 py-2 text-center text-[10px] text-ink-light font-sans tracking-wider">
+        BUILT WITH LARAVEL ・ NEXT.JS ・ MYSQL ・ TAILWIND CSS
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom vermillion bar -->
+  <div class="h-1 bg-vermillion"></div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      html.classList.add('dark');
+    }
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>
