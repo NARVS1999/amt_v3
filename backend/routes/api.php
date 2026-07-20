@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminPostController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
@@ -19,7 +20,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Admin routes — GET is viewer-accessible, write operations require admin
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
-    Route::get('/posts', fn () => response()->json(['data' => [], 'meta' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 10]]));
+    Route::get('/posts', [AdminPostController::class, 'index']);
+    Route::get('/posts/{id}', [AdminPostController::class, 'show'])->whereNumber('id');
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {

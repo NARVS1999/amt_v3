@@ -65,3 +65,34 @@ export async function fetchPosts(page: number = 1): Promise<PostsResponse> {
 
   return res.json()
 }
+
+export async function fetchAdminPosts(page: number = 1): Promise<PostsResponse> {
+  const apiUrl = getApiUrl()
+  const res = await fetch(`${apiUrl}/admin/posts?page=${page}`, {
+    credentials: "include",
+  })
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch admin posts: ${res.statusText}`)
+  }
+
+  return res.json()
+}
+
+export async function fetchAdminPost(id: number): Promise<Post> {
+  const apiUrl = getApiUrl()
+  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+    credentials: "include",
+  })
+
+  if (res.status === 404) {
+    throw new NotFoundError(`Post not found: ${id}`)
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch admin post: ${res.statusText}`)
+  }
+
+  const json = await res.json()
+  return json.data
+}
