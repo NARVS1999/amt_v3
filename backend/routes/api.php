@@ -16,3 +16,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 });
+
+// Admin routes — GET is viewer-accessible, write operations require admin
+Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+    Route::get('/posts', fn () => response()->json(['data' => [], 'meta' => ['current_page' => 1, 'last_page' => 1, 'per_page' => 10]]));
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::post('/posts', fn () => response()->json(['message' => 'Created.'], 201));
+});

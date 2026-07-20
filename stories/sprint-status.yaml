@@ -60,7 +60,7 @@ development_status:
   # Epic 2: Admin Content & User Management
   epic-2: in-progress
   2-1-user-authentication: done
-  2-2-admin-foundation: backlog
+  2-2-admin-foundation: done
   2-3-admin-post-dashboard: backlog
   2-4-post-creation: backlog
   2-5-post-editing-publishing-deletion: backlog
