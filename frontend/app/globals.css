@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant editorial-gap (@media (min-width: 1280px));
 
 @theme inline {
   --color-background: var(--paper);
