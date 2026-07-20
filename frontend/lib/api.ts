@@ -177,6 +177,56 @@ export async function deletePost(id: number): Promise<void> {
   }
 }
 
+export interface User {
+  id: number
+  email: string
+  role: "admin" | "viewer"
+  created_at: string
+}
+
+export interface UsersResponse {
+  data: User[]
+}
+
+export async function fetchUsers(): Promise<UsersResponse> {
+  const apiUrl = getApiUrl()
+  const res = await fetch(`${apiUrl}/admin/users`, {
+    credentials: "include",
+  })
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch users: ${res.statusText}`)
+  }
+
+  return res.json()
+}
+
+export async function updateUserRole(id: number, role: string): Promise<User> {
+  const apiUrl = getApiUrl()
+
+  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+    credentials: "include",
+  })
+
+  const res = await fetch(`${apiUrl}/admin/users/${id}/role`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ role }),
+  })
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Failed to update user role." }))
+    throw error
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
 export async function publishPost(id: number): Promise<Post> {
   const apiUrl = getApiUrl()
 

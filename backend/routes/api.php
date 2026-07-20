@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminPostController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('/posts', [AdminPostController::class, 'index']);
     Route::get('/posts/{id}', [AdminPostController::class, 'show'])->whereNumber('id');
+    Route::get('/users', [AdminUserController::class, 'index']);
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
@@ -29,4 +31,5 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::put('/posts/{id}', [AdminPostController::class, 'update'])->whereNumber('id');
     Route::delete('/posts/{id}', [AdminPostController::class, 'destroy'])->whereNumber('id');
     Route::patch('/posts/{id}/publish', [AdminPostController::class, 'publish'])->whereNumber('id');
+    Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->whereNumber('id');
 });
