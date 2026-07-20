@@ -61,7 +61,7 @@ development_status:
   epic-2: in-progress
   2-1-user-authentication: done
   2-2-admin-foundation: done
-  2-3-admin-post-dashboard: backlog
+  2-3-admin-post-dashboard: done
   2-4-post-creation: backlog
   2-5-post-editing-publishing-deletion: backlog
   2-6-user-management: backlog
