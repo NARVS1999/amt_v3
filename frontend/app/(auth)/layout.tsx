@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle"
+import AuthCheck from "./_auth-check"
 import Link from "next/link"
 
 export default function AuthLayout({
@@ -25,7 +26,7 @@ export default function AuthLayout({
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-12">
-        {children}
+        <AuthCheck>{children}</AuthCheck>
       </main>
       <footer className="border-t border-rule-light">
         <div className="mx-auto max-w-md px-4 py-3 text-center">
