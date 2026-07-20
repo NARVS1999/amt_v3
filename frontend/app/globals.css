@@ -10,47 +10,49 @@
   --color-popover: var(--paper);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--vermillion);
-  --color-primary-foreground: var(--paper);
-  --color-secondary: var(--rule-light);
+  --color-primary-foreground: white;
+  --color-secondary: var(--paper-dark);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--rule-light);
   --color-muted-foreground: var(--ink-light);
-  --color-accent: var(--rule-light);
-  --color-accent-foreground: var(--ink);
-  --color-destructive: var(--vermillion);
-  --color-destructive-foreground: var(--paper);
-  --color-border: var(--rule);
-  --color-input: var(--rule);
+  --color-accent: var(--vermillion);
+  --color-accent-foreground: white;
+  --color-destructive: var(--vermillion-dark);
+  --color-destructive-foreground: white;
+  --color-border: var(--rule-light);
+  --color-input: var(--rule-light);
   --color-ring: var(--vermillion);
-  --radius: 0.375rem;
-  --font-sans: var(--font-geist-sans);
+  --radius: 0.25rem;
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-body);
+  --font-heading: var(--font-heading);
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  --paper: #faf8f5;
-  --paper-dark: #1a1a1a;
-  --ink: #1a1a1a;
-  --ink-light: #6b6b6b;
-  --vermillion: #e85d3a;
-  --vermillion-dark: #c94d2e;
-  --rule: #d4cfc8;
-  --rule-light: #e8e4df;
+  --paper: #F5F0E8;
+  --paper-dark: #EDE7DA;
+  --ink: #1A1A1A;
+  --ink-light: #4A4A4A;
+  --vermillion: #C41E3A;
+  --vermillion-dark: #A01830;
+  --rule: #1A1A1A;
+  --rule-light: #B8B0A0;
 }
 
 .dark {
-  --paper: #1a1a1a;
-  --paper-dark: #faf8f5;
-  --ink: #e0dcd3;
-  --ink-light: #9e9b95;
-  --vermillion: #e85d3a;
-  --vermillion-dark: #c94d2e;
-  --rule: #3a3a3a;
-  --rule-light: #2a2a2a;
+  --paper: #1A1816;
+  --paper-dark: #222019;
+  --ink: #E8E0D0;
+  --ink-light: #A89E8E;
+  --vermillion: #E8405A;
+  --vermillion-dark: #C41E3A;
+  --rule: #3A3630;
+  --rule-light: #2E2B26;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), "Noto Serif", serif;
 }
