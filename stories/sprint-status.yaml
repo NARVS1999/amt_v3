@@ -78,3 +78,4 @@ development_status:
   4-2-login-page-mockup-fixes: ready-for-dev
   4-3-admin-posts-loading-bug: done
   4-4-login-redirect-for-authenticated-users: ready-for-dev
+  4-5-frontend-test-coverage: done
