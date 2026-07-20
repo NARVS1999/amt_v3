@@ -27,6 +27,9 @@ vi.mock("@tiptap/react", () => ({
         setLink: () => ({ run: vi.fn() }),
       }),
     }),
+    commands: {
+      setContent: vi.fn(),
+    },
     isActive: () => false,
   })),
   EditorContent: () => (

@@ -18,6 +18,9 @@ const mockEditor = {
       setLink: () => ({ run: vi.fn() }),
     }),
   }),
+  commands: {
+    setContent: vi.fn(),
+  },
   isActive: () => false,
 }
 

@@ -20,6 +20,7 @@ export default function EditPostPage() {
   const [existingImage, setExistingImage] = useState<string | null>(null)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
+  const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
@@ -39,10 +40,10 @@ export default function EditPostPage() {
         setExistingImage(post.featured_image)
         setStatus(post.status)
         setUpdatedAt(post.updated_at)
+        setLoading(false)
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return
         setNotFound(true)
-      } finally {
         setLoading(false)
       }
     }
@@ -54,6 +55,7 @@ export default function EditPostPage() {
   async function handleSubmit() {
     setSaving(true)
     setErrors({})
+    setFormError(null)
 
     const formData = new FormData()
     formData.append("title", title)
@@ -69,6 +71,11 @@ export default function EditPostPage() {
     } catch (err: unknown) {
       if (err && typeof err === "object" && "errors" in err) {
         setErrors((err as { errors: Record<string, string[]> }).errors)
+      } else {
+        const message = err && typeof err === "object" && "message" in err
+          ? (err as { message: string }).message
+          : "Failed to save post. Please try again."
+        setFormError(message)
       }
     } finally {
       setSaving(false)
@@ -78,6 +85,7 @@ export default function EditPostPage() {
   async function handlePublishToggle(publishStatus: "draft" | "published") {
     setSaving(true)
     setErrors({})
+    setFormError(null)
 
     try {
       const numericId = parseInt(id, 10)
@@ -87,6 +95,11 @@ export default function EditPostPage() {
     } catch (err: unknown) {
       if (err && typeof err === "object" && "errors" in err) {
         setErrors((err as { errors: Record<string, string[]> }).errors)
+      } else {
+        const message = err && typeof err === "object" && "message" in err
+          ? (err as { message: string }).message
+          : "Failed to update post. Please try again."
+        setFormError(message)
       }
     } finally {
       setSaving(false)
@@ -178,6 +191,7 @@ export default function EditPostPage() {
               Content <span className="text-vermillion">*</span>
             </label>
             <RichTextEditor
+              key={id}
               content={body}
               onChange={setBody}
               error={errors.body?.[0]}
@@ -221,6 +235,12 @@ export default function EditPostPage() {
               />
             )}
           </div>
+
+          {formError && (
+            <div className="border border-vermillion bg-vermillion/5 p-3 rounded-sm">
+              <p className="text-caption text-vermillion">{formError}</p>
+            </div>
+          )}
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-rule-light">
             <Button

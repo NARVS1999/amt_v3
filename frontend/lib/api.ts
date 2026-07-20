@@ -141,8 +141,6 @@ export async function updatePost(id: number, formData: FormData, signal?: AbortS
     signal,
   })
 
-  formData.append("_method", "PUT")
-
   const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts/${id}`, {
     method: "POST",
     credentials: "include",

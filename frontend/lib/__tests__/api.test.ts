@@ -268,7 +268,7 @@ describe("updatePost", () => {
     vi.unstubAllEnvs()
   })
 
-  it("sends PUT request with FormData via _method override", async () => {
+  it("sends POST request with FormData to update endpoint", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(undefined) })
       .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockPost) })
@@ -286,7 +286,7 @@ describe("updatePost", () => {
 
     const secondCallOptions = fetchMock.mock.calls[1][1]
     expect(secondCallOptions.method).toBe("POST")
-    expect(secondCallOptions.body.get("_method")).toBe("PUT")
+    expect(secondCallOptions.body.has("_method")).toBe(false)
 
     expect(result.title).toBe("Admin Post")
   })

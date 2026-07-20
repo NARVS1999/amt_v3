@@ -8,6 +8,7 @@ import Italic from "@tiptap/extension-italic"
 import Heading from "@tiptap/extension-heading"
 import BulletList from "@tiptap/extension-bullet-list"
 import LinkExtension from "@tiptap/extension-link"
+import { useEffect } from "react"
 
 interface RichTextEditorProps {
   content: string
@@ -41,6 +42,12 @@ export function RichTextEditor({ content, onChange, error }: RichTextEditorProps
       },
     },
   })
+
+  useEffect(() => {
+    if (editor && content && content !== editor.getHTML()) {
+      editor.commands.setContent(content, { emitUpdate: false })
+    }
+  }, [editor, content])
 
   return (
     <div
