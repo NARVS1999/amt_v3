@@ -353,3 +353,41 @@ describe("publishPost", () => {
     expect(result.status).toBe("draft")
   })
 })
+
+describe("fetchWithTimeout", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  it("passes AbortSignal through fetchAdminPosts", async () => {
+    const controller = new AbortController()
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0, from: null, to: null, path: "" } }),
+    }))
+
+    const { fetchAdminPosts } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    await fetchAdminPosts(1, controller.signal)
+
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    )
+  })
+
+  it("rejects when signal is already aborted", async () => {
+    vi.stubGlobal("fetch", vi.fn((_url: string, options: RequestInit) => {
+      if ((options.signal as AbortSignal)?.aborted) {
+        return Promise.reject(new DOMException("The operation was aborted", "AbortError"))
+      }
+      return new Promise(() => {})
+    }))
+
+    const { fetchAdminPosts } = await vi.importActual<typeof import("@/lib/api")>("@/lib/api")
+    const controller = new AbortController()
+    controller.abort()
+
+    await expect(fetchAdminPosts(1, controller.signal)).rejects.toThrow()
+  })
+})
