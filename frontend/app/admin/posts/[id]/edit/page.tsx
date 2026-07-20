@@ -28,16 +28,19 @@ export default function EditPostPage() {
   const [showDelete, setShowDelete] = useState(false)
 
   useEffect(() => {
+    const abortController = new AbortController()
+
     async function load() {
       try {
         const numericId = parseInt(id, 10)
-        const post = await fetchAdminPost(numericId)
+        const post = await fetchAdminPost(numericId, abortController.signal)
         setTitle(post.title)
         setBody(post.body)
         setExistingImage(post.featured_image)
         setStatus(post.status)
         setUpdatedAt(post.updated_at)
-      } catch {
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return
         setNotFound(true)
       } finally {
         setLoading(false)
@@ -45,6 +48,7 @@ export default function EditPostPage() {
     }
 
     load()
+    return () => { abortController.abort() }
   }, [id])
 
   async function handleSubmit() {

@@ -102,7 +102,7 @@ describe("fetchPosts", () => {
   })
 
   it("reads NEXT_PUBLIC_API_URL at call time", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://example.com/api/v2")
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://example.com")
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(mockResponse),
@@ -113,7 +113,7 @@ describe("fetchPosts", () => {
     await lazyFetchPosts(1)
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://example.com/api/v2/posts?page=1",
+      "https://example.com/api/posts?page=1",
       expect.any(Object)
     )
   })
@@ -196,7 +196,7 @@ describe("fetchPost", () => {
   })
 
   it("reads NEXT_PUBLIC_API_URL at call time for fetchPost", async () => {
-    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://example.com/api/v2")
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "https://example.com")
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(mockSinglePost),
@@ -207,7 +207,7 @@ describe("fetchPost", () => {
     await lazyFetchPost("test-slug")
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://example.com/api/v2/posts/test-slug",
+      "https://example.com/api/posts/test-slug",
       expect.any(Object)
     )
   })

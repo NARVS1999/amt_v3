@@ -25,21 +25,21 @@ export interface PostsResponse {
 }
 
 import { withXsrfToken } from "./cookie"
+import { fetchWithTimeout } from "./fetch-with-timeout"
 
-function getApiUrl(): string {
-  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/+$/, "")
+export function getApiUrl(): string {
+  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "")
 }
 
 export function getStorageUrl(path: string | null): string | null {
   if (!path) return null
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"
-  const appUrl = baseUrl.replace(/\/api\/?$/, "")
-  return `${appUrl}/storage/${path}`
+  const baseUrl = getApiUrl()
+  return `${baseUrl}/storage/${path}`
 }
 
 export async function fetchPost(slug: string): Promise<Post> {
   const apiUrl = getApiUrl()
-  const res = await fetch(`${apiUrl}/posts/${slug}`, {
+  const res = await fetch(`${apiUrl}/api/posts/${slug}`, {
     next: { revalidate: 60 },
   })
 
@@ -64,7 +64,7 @@ export class NotFoundError extends Error {
 
 export async function fetchPosts(page: number = 1): Promise<PostsResponse> {
   const apiUrl = getApiUrl()
-  const res = await fetch(`${apiUrl}/posts?page=${page}`, {
+  const res = await fetch(`${apiUrl}/api/posts?page=${page}`, {
     next: { revalidate: 60 },
   })
 
@@ -75,10 +75,11 @@ export async function fetchPosts(page: number = 1): Promise<PostsResponse> {
   return res.json()
 }
 
-export async function fetchAdminPosts(page: number = 1): Promise<PostsResponse> {
+export async function fetchAdminPosts(page: number = 1, signal?: AbortSignal): Promise<PostsResponse> {
   const apiUrl = getApiUrl()
-  const res = await fetch(`${apiUrl}/admin/posts?page=${page}`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts?page=${page}`, {
     credentials: "include",
+    signal,
   })
 
   if (!res.ok) {
@@ -88,18 +89,20 @@ export async function fetchAdminPosts(page: number = 1): Promise<PostsResponse> 
   return res.json()
 }
 
-export async function createPost(formData: FormData): Promise<Post> {
+export async function createPost(formData: FormData, signal?: AbortSignal): Promise<Post> {
   const apiUrl = getApiUrl()
 
-  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+  await fetchWithTimeout(`${apiUrl}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 
-  const res = await fetch(`${apiUrl}/admin/posts`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts`, {
     method: "POST",
     credentials: "include",
     headers: withXsrfToken({ Accept: "application/json" }),
     body: formData,
+    signal,
   })
 
   if (!res.ok) {
@@ -111,10 +114,11 @@ export async function createPost(formData: FormData): Promise<Post> {
   return json.data
 }
 
-export async function fetchAdminPost(id: number): Promise<Post> {
+export async function fetchAdminPost(id: number, signal?: AbortSignal): Promise<Post> {
   const apiUrl = getApiUrl()
-  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts/${id}`, {
     credentials: "include",
+    signal,
   })
 
   if (res.status === 404) {
@@ -129,20 +133,22 @@ export async function fetchAdminPost(id: number): Promise<Post> {
   return json.data
 }
 
-export async function updatePost(id: number, formData: FormData): Promise<Post> {
+export async function updatePost(id: number, formData: FormData, signal?: AbortSignal): Promise<Post> {
   const apiUrl = getApiUrl()
 
-  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+  await fetchWithTimeout(`${apiUrl}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 
   formData.append("_method", "PUT")
 
-  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts/${id}`, {
     method: "POST",
     credentials: "include",
     headers: withXsrfToken({ Accept: "application/json" }),
     body: formData,
+    signal,
   })
 
   if (!res.ok) {
@@ -154,17 +160,19 @@ export async function updatePost(id: number, formData: FormData): Promise<Post> 
   return json.data
 }
 
-export async function deletePost(id: number): Promise<void> {
+export async function deletePost(id: number, signal?: AbortSignal): Promise<void> {
   const apiUrl = getApiUrl()
 
-  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+  await fetchWithTimeout(`${apiUrl}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 
-  const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts/${id}`, {
     method: "DELETE",
     credentials: "include",
     headers: withXsrfToken({ Accept: "application/json" }),
+    signal,
   })
 
   if (!res.ok) {
@@ -184,10 +192,11 @@ export interface UsersResponse {
   data: User[]
 }
 
-export async function fetchUsers(): Promise<UsersResponse> {
+export async function fetchUsers(signal?: AbortSignal): Promise<UsersResponse> {
   const apiUrl = getApiUrl()
-  const res = await fetch(`${apiUrl}/admin/users`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/users`, {
     credentials: "include",
+    signal,
   })
 
   if (!res.ok) {
@@ -197,18 +206,20 @@ export async function fetchUsers(): Promise<UsersResponse> {
   return res.json()
 }
 
-export async function updateUserRole(id: number, role: string): Promise<User> {
+export async function updateUserRole(id: number, role: string, signal?: AbortSignal): Promise<User> {
   const apiUrl = getApiUrl()
 
-  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+  await fetchWithTimeout(`${apiUrl}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 
-  const res = await fetch(`${apiUrl}/admin/users/${id}/role`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/users/${id}/role`, {
     method: "PATCH",
     credentials: "include",
     headers: withXsrfToken({ Accept: "application/json", "Content-Type": "application/json" }),
     body: JSON.stringify({ role }),
+    signal,
   })
 
   if (!res.ok) {
@@ -220,17 +231,19 @@ export async function updateUserRole(id: number, role: string): Promise<User> {
   return json.data
 }
 
-export async function publishPost(id: number): Promise<Post> {
+export async function publishPost(id: number, signal?: AbortSignal): Promise<Post> {
   const apiUrl = getApiUrl()
 
-  await fetch(`${apiUrl.replace('/api', '')}/sanctum/csrf-cookie`, {
+  await fetchWithTimeout(`${apiUrl}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 
-  const res = await fetch(`${apiUrl}/admin/posts/${id}/publish`, {
+  const res = await fetchWithTimeout(`${apiUrl}/api/admin/posts/${id}/publish`, {
     method: "PATCH",
     credentials: "include",
     headers: withXsrfToken({ Accept: "application/json", "Content-Type": "application/json" }),
+    signal,
   })
 
   if (!res.ok) {

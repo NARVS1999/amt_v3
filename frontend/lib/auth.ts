@@ -5,17 +5,16 @@ export interface User {
   created_at: string
 }
 
-function getApiUrl(): string {
-  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "")
-}
+import { getApiUrl } from "./api"
+import { fetchWithTimeout } from "./fetch-with-timeout"
+import { withXsrfToken } from "./cookie"
 
-async function csrfCookie(): Promise<void> {
-  await fetch(`${getApiUrl()}/sanctum/csrf-cookie`, {
+async function csrfCookie(signal?: AbortSignal): Promise<void> {
+  await fetchWithTimeout(`${getApiUrl()}/sanctum/csrf-cookie`, {
     credentials: "include",
+    signal,
   })
 }
-
-import { withXsrfToken } from "./cookie"
 
 function getCommonInit(method: string, body?: unknown): RequestInit {
   return {
@@ -39,12 +38,13 @@ export interface ValidationError {
 export async function registerUser(
   email: string,
   password: string,
-  password_confirmation: string
+  password_confirmation: string,
+  signal?: AbortSignal
 ): Promise<AuthResponse> {
-  await csrfCookie()
-  const res = await fetch(
+  await csrfCookie(signal)
+  const res = await fetchWithTimeout(
     `${getApiUrl()}/api/register`,
-    getCommonInit("POST", { email, password, password_confirmation })
+    { ...getCommonInit("POST", { email, password, password_confirmation }), signal }
   )
   if (!res.ok) {
     const error = await res.json()
@@ -53,11 +53,11 @@ export async function registerUser(
   return res.json()
 }
 
-export async function loginUser(email: string, password: string): Promise<AuthResponse> {
-  await csrfCookie()
-  const res = await fetch(
+export async function loginUser(email: string, password: string, signal?: AbortSignal): Promise<AuthResponse> {
+  await csrfCookie(signal)
+  const res = await fetchWithTimeout(
     `${getApiUrl()}/api/login`,
-    getCommonInit("POST", { email, password })
+    { ...getCommonInit("POST", { email, password }), signal }
   )
   if (!res.ok) {
     const error = await res.json()
@@ -66,14 +66,15 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
   return res.json()
 }
 
-export async function logoutUser(): Promise<void> {
-  await csrfCookie()
-  await fetch(`${getApiUrl()}/api/logout`, getCommonInit("POST"))
+export async function logoutUser(signal?: AbortSignal): Promise<void> {
+  await csrfCookie(signal)
+  await fetchWithTimeout(`${getApiUrl()}/api/logout`, { ...getCommonInit("POST"), signal })
 }
 
-export async function fetchUser(): Promise<User> {
-  const res = await fetch(`${getApiUrl()}/api/user`, {
+export async function fetchUser(signal?: AbortSignal): Promise<User> {
+  const res = await fetchWithTimeout(`${getApiUrl()}/api/user`, {
     credentials: "include",
+    signal,
   })
   if (!res.ok) {
     throw new Error("Not authenticated")

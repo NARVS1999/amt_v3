@@ -1,42 +1,32 @@
 "use client"
 
-import { fetchUser } from "@/lib/auth"
 import { fetchUsers, updateUserRole, type User } from "@/lib/api"
+import { useAdminUser } from "@/lib/admin-context"
 import { useEffect, useState } from "react"
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const currentUser = useAdminUser()
 
   useEffect(() => {
-    let cancelled = false
+    const abortController = new AbortController()
 
     async function load() {
       try {
-        const user = await fetchUser()
-        if (!cancelled) setCurrentUser(user)
-      } catch {
-        if (!cancelled) {
-          setError("Not authenticated.")
-          setLoading(false)
-        }
-        return
-      }
-
-      try {
-        const res = await fetchUsers()
-        if (!cancelled) setUsers(res.data)
-      } catch {
-        if (!cancelled) setError("Failed to load users.")
+        const res = await fetchUsers(abortController.signal)
+        setUsers(res.data)
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return
+        setError("Failed to load users.")
       } finally {
-        if (!cancelled) setLoading(false)
+        setLoading(false)
       }
     }
 
     load()
-    return () => { cancelled = true }
+    return () => { abortController.abort() }
   }, [])
 
   async function handleRoleChange(user: User, newRole: string) {

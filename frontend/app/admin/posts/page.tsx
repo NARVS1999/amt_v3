@@ -3,7 +3,7 @@
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DeleteDialogContent } from "@/components/ui/dialog"
 import { deletePost, fetchAdminPosts, publishPost, type Post } from "@/lib/api"
-import { fetchUser } from "@/lib/auth"
+import { useAdminUser } from "@/lib/admin-context"
 import { cn } from "@/lib/utils"
 import {
   Pagination,
@@ -21,42 +21,31 @@ export default function AdminPostsPage() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [isAdmin, setIsAdmin] = useState(false)
   const [deletingPost, setDeletingPost] = useState<Post | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [lastPage, setLastPage] = useState(1)
+  const user = useAdminUser()
+  const isAdmin = user?.role === "admin"
 
   useEffect(() => {
-    let cancelled = false
+    const abortController = new AbortController()
 
     async function load() {
       try {
-        const user = await fetchUser()
-        if (!cancelled) setIsAdmin(user.role === "admin")
-      } catch {
-        if (!cancelled) {
-          setError("Not authenticated.")
-          setLoading(false)
-        }
-        return
-      }
-
-      try {
-        const res = await fetchAdminPosts(currentPage)
-        if (!cancelled) {
-          setPosts(res.data)
-          setTotal(res.meta.total)
-          setLastPage(res.meta.last_page)
-        }
-      } catch {
-        if (!cancelled) setError("Failed to load posts.")
+        const res = await fetchAdminPosts(currentPage, abortController.signal)
+        setPosts(res.data)
+        setTotal(res.meta.total)
+        setLastPage(res.meta.last_page)
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return
+        setError("Failed to load posts.")
       } finally {
-        if (!cancelled) setLoading(false)
+        setLoading(false)
       }
     }
 
     load()
-    return () => { cancelled = true }
+    return () => { abortController.abort() }
   }, [currentPage])
 
   async function handlePublishToggle(post: Post) {
