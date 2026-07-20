@@ -15,10 +15,12 @@ async function csrfCookie(): Promise<void> {
   })
 }
 
+import { withXsrfToken } from "./cookie"
+
 function getCommonInit(method: string, body?: unknown): RequestInit {
   return {
     method,
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: withXsrfToken({ "Content-Type": "application/json", Accept: "application/json" }),
     credentials: "include" as const,
     body: body ? JSON.stringify(body) : undefined,
   }
@@ -65,6 +67,7 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
 }
 
 export async function logoutUser(): Promise<void> {
+  await csrfCookie()
   await fetch(`${getApiUrl()}/api/logout`, getCommonInit("POST"))
 }
 

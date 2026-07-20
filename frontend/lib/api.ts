@@ -24,6 +24,8 @@ export interface PostsResponse {
   meta: PaginationMeta
 }
 
+import { withXsrfToken } from "./cookie"
+
 function getApiUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/+$/, "")
 }
@@ -96,9 +98,7 @@ export async function createPost(formData: FormData): Promise<Post> {
   const res = await fetch(`${apiUrl}/admin/posts`, {
     method: "POST",
     credentials: "include",
-    headers: {
-      Accept: "application/json",
-    },
+    headers: withXsrfToken({ Accept: "application/json" }),
     body: formData,
   })
 
@@ -141,9 +141,7 @@ export async function updatePost(id: number, formData: FormData): Promise<Post> 
   const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
     method: "POST",
     credentials: "include",
-    headers: {
-      Accept: "application/json",
-    },
+    headers: withXsrfToken({ Accept: "application/json" }),
     body: formData,
   })
 
@@ -166,9 +164,7 @@ export async function deletePost(id: number): Promise<void> {
   const res = await fetch(`${apiUrl}/admin/posts/${id}`, {
     method: "DELETE",
     credentials: "include",
-    headers: {
-      Accept: "application/json",
-    },
+    headers: withXsrfToken({ Accept: "application/json" }),
   })
 
   if (!res.ok) {
@@ -211,10 +207,7 @@ export async function updateUserRole(id: number, role: string): Promise<User> {
   const res = await fetch(`${apiUrl}/admin/users/${id}/role`, {
     method: "PATCH",
     credentials: "include",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
+    headers: withXsrfToken({ Accept: "application/json", "Content-Type": "application/json" }),
     body: JSON.stringify({ role }),
   })
 
@@ -237,10 +230,7 @@ export async function publishPost(id: number): Promise<Post> {
   const res = await fetch(`${apiUrl}/admin/posts/${id}/publish`, {
     method: "PATCH",
     credentials: "include",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
+    headers: withXsrfToken({ Accept: "application/json", "Content-Type": "application/json" }),
   })
 
   if (!res.ok) {
